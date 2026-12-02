@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e2329">
+<meta name="description" content="Stockhood — surplusul alimentar al fabricilor, vândut cantinelor și fermelor din apropiere. Versiune demonstrativă.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stockhood">
+<title>Stockhood — demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%231f5fd1'/%3E%3Cpath d='M8 21V13l8-4 8 4v8l-8 4z' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M8 13l8 4 8-4M16 17v8' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+<style>
+/* VOICE work: an operations console a shift manager trusts at 6 a.m.
+   IDEA a plant's MES / ERP terminal: graphite frame, ruled tables, square controls, codes in mono
+   PICTURE the live lot board and the 5-step demo route that moves as you use the app
+   COLOUR graphite frame, blue route band, safety yellow #ffc83d marks "you are here", each product category and KPI has its own colour
+   TYPE Barlow Semi Condensed for titles and figures, Barlow for text, IBM Plex Mono for codes
+   LAYOUT laptop: graphite rail left, demo route strip on top, work area; phone: top bar + bottom tabs */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f3f5,#101317);--sur:light-dark(#f2f3f5,#181c21);--card:light-dark(#ffffff,#1a1f25);
+--ink:light-dark(#161a1e,#e6e9ed);--mut:light-dark(#5d6670,#9aa3ad);--line:light-dark(#dcdfe3,#2c323a);
+--rail:#1e2329;--rail2:#2a3038;--lime:#ffffff;--acc:light-dark(#1f5fd1,#6c9cf2);--pri:light-dark(#1f5fd1,#3f78e0);--pri2:light-dark(#184eb0,#5a8ce8);
+--coral:light-dark(#c62f2f,#ff7b72);--coralbg:light-dark(#fbeaea,#3a1a1a);
+--amber:light-dark(#8a5a00,#e8b04a);--amberbg:light-dark(#fbf1dc,#33280f);
+--okbg:light-dark(#e4f2e7,#15301d);--ok:light-dark(#1d6b35,#6cc987);
+--bluebg:light-dark(#e6eefc,#172540);--blue:light-dark(#1f5fd1,#8fb3f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:0;margin:0;line-height:1.1}
+h1{font-size:clamp(24px,3vw,32px)}h2{font-size:19px}h3{font-size:16px}
+.mono{font-family:"IBM Plex Mono",monospace;font-weight:600;letter-spacing:.02em}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);height:100%}
+.rail{background:var(--rail);color:#c9ced4;display:flex;flex-direction:column;padding:18px 14px;gap:6px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;color:#fff;font:600 19px "Barlow Semi Condensed",Barlow,sans-serif}
+.brand svg{width:30px;height:30px}
+.org{background:var(--rail2);border-radius:4px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+.org b{display:block;color:#fff;font-size:14px}
+.role{display:grid;grid-template-columns:1fr 1fr;background:#14181c;border-radius:4px;padding:3px;margin-bottom:12px}
+.role button{border:0;background:none;color:#aab1b9;padding:8px 4px;border-radius:3px;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
+.role button.on{background:#3a414a;color:#fff}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 10px;border-radius:3px;color:#c9ced4;border-left:3px solid transparent;text-decoration:none;font-weight:500;cursor:pointer;min-height:42px}
+.nav a:hover{background:var(--rail2);color:#fff}
+.nav a.on{background:var(--rail2);color:#fff;font-weight:600;border-left-color:#5b8ef0}
+.nav a .ct{margin-left:auto;background:#d93a3a;color:#fff;border-radius:3px;font-size:12px;padding:0 7px;font-weight:700}
+.nav svg,.ic{width:18px;height:18px;flex:none}
+.railfoot{margin-top:auto;font-size:12px;color:#8d959e;padding:12px 8px 0;border-top:1px solid #333a43}
+.railfoot button{background:none;border:1px solid #444c56;color:#e6e9ed;border-radius:3px;padding:7px 10px;font-size:12px;cursor:pointer;margin-top:8px;width:100%}
+.main{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.top{display:flex;align-items:center;gap:12px;padding:10px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+.demo-tag{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.demo-tag i{width:8px;height:8px;border-radius:1px;background:#e8a317;display:inline-block}
+.clock{margin-left:auto;font-size:13px;color:var(--mut)}
+.bell{position:relative;border:1px solid var(--line);background:var(--card);border-radius:4px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}
+.bell b{position:absolute;top:-5px;right:-5px;background:var(--coral);color:#fff;font-size:11px;border-radius:3px;padding:0 6px}
+.route{display:flex;gap:0;padding:12px 24px;background:var(--sur);border-bottom:1px solid var(--line);overflow-x:auto}
+.route .lbl{flex:none;font-size:12.5px;color:var(--mut);padding-right:14px;align-self:center;white-space:nowrap;font-weight:600}
+.step{flex:none;display:flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer;padding:6px 10px;border-radius:3px;white-space:nowrap;font-size:13.5px;color:var(--mut)}
+.step:hover{background:var(--card)}
+.step .d{width:24px;height:24px;border-radius:3px;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;background:var(--card)}
+.step.done{color:var(--ink)}.step.done .d{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.step.now{color:var(--ink);font-weight:600}.step.now .d{border-color:var(--acc);color:var(--acc);background:var(--bluebg)}
+.route .sep{width:22px;height:2px;background:var(--line);align-self:center;flex:none}
+.hint{margin:0 24px;margin-top:14px;padding:12px 14px;border-radius:3px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);color:var(--ink);font-size:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.hint>div{flex:1 1 220px}
+.hint svg{color:var(--acc);margin-top:2px}
+.hint button{margin-left:auto}
+.view{flex:1;overflow-y:auto;padding:22px 24px 40px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:18px}
+.head p{margin:4px 0 0;color:var(--mut)}
+.head .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:3px;padding:9px 15px;font-weight:600;cursor:pointer;min-height:42px;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri2)}
+.btn.ghost{border-color:transparent;background:none}
+.btn.bad{color:var(--coral)}
+.btn.sm{min-height:34px;padding:5px 11px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:20px}
+.kpi{padding:16px 18px;border-right:1px solid var(--line);background:var(--card)}
+.kpi:last-child{border-right:0}
+.kpi .l{font-size:13px;color:var(--mut)}
+.kpi .v{font:700 clamp(24px,2.6vw,30px) "Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:-.01em;margin-top:4px;white-space:nowrap}
+.kpi .v small{font-size:14px;color:var(--mut);font-weight:600;margin-left:3px}
+.kpi .c{font-size:12.5px;margin-top:2px}
+.up{color:var(--ok)}.dn{color:var(--coral)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:4px;background:var(--card);overflow:hidden}
+.panel>.ph{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.panel>.ph .x{margin-left:auto}
+.pb{padding:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:12.5px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--sur);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--sur)}
+.r{text-align:right}
+.sub{font-size:12.5px;color:var(--mut)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:2px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;border-radius:1px;background:currentColor}
+.c-ok{background:var(--okbg);color:var(--ok)}.c-warn{background:var(--amberbg);color:var(--amber)}.c-bad{background:var(--coralbg);color:var(--coral)}.c-info{background:var(--bluebg);color:var(--blue)}.c-mut{background:var(--sur);color:var(--mut)}
+.timer{font-weight:600;white-space:nowrap}
+.todo{display:flex;flex-direction:column}
+.todo button{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:13px 16px;cursor:pointer;min-height:56px}
+.todo button:last-child{border-bottom:0}
+.todo button:hover{background:var(--sur)}
+.todo .ti{width:34px;height:34px;border-radius:3px;display:grid;place-items:center;flex:none}
+.todo .arr{margin-left:auto;color:var(--mut)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:13px}
+.bar .t{height:20px;background:var(--sur);border-radius:2px;overflow:hidden;display:flex}
+.bar .t span{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:1px;margin-right:6px;vertical-align:-1px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;padding:3px;background:var(--card);flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:2px;cursor:pointer;font-size:13.5px;color:var(--mut);font-weight:500;min-height:34px}
+.seg button.on{background:var(--rail);color:#fff;font-weight:600}
+.inp,select.inp,textarea.inp{border:1px solid light-dark(#b9bfc6,#3a414a);background:var(--card);border-radius:3px;padding:9px 12px;font-size:16px;min-height:44px;width:100%}
+.inp:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+.search{position:relative;flex:1;max-width:320px;min-width:180px}
+.search svg{position:absolute;left:12px;top:13px;color:var(--mut)}
+.search .inp{padding-left:38px}
+label.f{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fg .full{grid-column:1/-1}
+.help{font-size:12.5px;color:var(--mut);margin-top:5px}
+.wiz{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start;max-width:1040px}
+.wsteps{display:flex;flex-direction:column;gap:4px}
+.wsteps div{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:3px;border-left:3px solid transparent;color:var(--mut);font-weight:500}
+.wsteps div.on{background:var(--card);border-left-color:var(--acc);color:var(--ink);font-weight:600}
+.wsteps div.ok{color:var(--ink)}
+.wsteps .d{width:26px;height:26px;border-radius:3px;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.wsteps .on .d{border-color:var(--acc);color:var(--acc)}
+.wsteps .ok .d{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.wfoot{display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--line);background:var(--sur)}
+.wfoot .btn.pri{margin-left:auto}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.cats button{border:1px solid var(--line);background:var(--card);border-radius:3px;padding:14px 12px;text-align:left;cursor:pointer;min-height:64px;font-weight:600}
+.cats button span{display:block;font-weight:400;font-size:12.5px;color:var(--mut)}
+.cats button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--card))}
+.routebox{border:1px solid var(--line);border-radius:3px;background:var(--sur);padding:16px;display:grid;gap:12px}
+.rline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rnode{padding:8px 12px;border-radius:3px;background:var(--card);font-weight:600;font-size:13.5px;border:1px solid var(--line)}
+.rnode.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.rarr{color:var(--mut)}
+.summary{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;font-size:14px}
+.summary dt{color:var(--mut)}.summary dd{margin:0;font-weight:600}
+.offers{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.offer{border:1px solid var(--line);border-radius:4px;background:var(--card);display:flex;flex-direction:column;overflow:hidden;cursor:pointer;text-align:left;padding:0}
+.offer:hover{border-color:var(--acc)}
+.offer .ot{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--sur);border-bottom:1px solid var(--line);gap:8px}
+.offer .ob{padding:14px;display:grid;gap:6px;flex:1}
+.offer .price{font:700 22px "Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:-.01em}
+.offer .old{text-decoration:line-through;color:var(--mut);font-size:13px;margin-left:6px;font-weight:500}
+.offer .of{display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.code{font:600 30px "IBM Plex Mono",monospace;letter-spacing:.18em}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
+.codein{display:flex;gap:8px}
+.codein input{font:600 22px "IBM Plex Mono",monospace;letter-spacing:.3em;text-align:center}
+.empty{padding:36px 16px;text-align:center;color:var(--mut)}
+.qr{width:150px;height:150px;background:#fff;padding:8px;border-radius:2px;border:1px solid var(--line)}
+.ordercard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:16px;border-bottom:1px solid var(--line)}
+.ordercard:last-child{border-bottom:0}
+.scrim{position:fixed;inset:0;background:rgba(5,15,12,.45);display:flex;justify-content:flex-end;z-index:20}
+.drawer{width:min(480px,100%);height:100%;background:var(--card);display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.15)}
+.drawer .dh{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);gap:10px}
+.drawer .dh button{margin-left:auto}
+.drawer .db{padding:20px;overflow-y:auto;flex:1;display:grid;gap:18px;align-content:start}
+.drawer .df{background:var(--sur);padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;background:var(--sur)}
+.drawer .df .btn.pri{margin-left:auto}
+.scrim.center{justify-content:center;align-items:center;padding:16px}
+.modal{width:min(440px,100%);background:var(--card);border-radius:4px;overflow:hidden}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e2329;color:#fff;padding:12px 18px;border-radius:3px;border-left:3px solid #5b8ef0;font-size:14px;z-index:30;display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25);animation:tin .25s ease}
+.toast svg{color:#8fb3f5}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}}
+.notif{position:absolute;right:24px;top:58px;width:min(360px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,.15);z-index:15;overflow:hidden}
+.notif div{padding:12px 14px;border-bottom:1px solid var(--line);font-size:13.5px}
+.notif div:last-child{border-bottom:0}
+
+.k-b{--kc:#1f5fd1}.k-g{--kc:#1e9e5a}.k-o{--kc:#e07b12}.k-r{--kc:#d63c3c}.k-v{--kc:#7b4fd6}.k-t{--kc:#0f9bb0}
+.kpi{background:color-mix(in srgb,var(--kc,transparent) 7%,var(--card))}
+.kpi .l{display:flex;align-items:center;gap:8px}
+.ki{width:28px;height:28px;border-radius:3px;display:grid;place-items:center;background:var(--kc);color:#fff;flex:none}
+.ki svg{width:16px;height:16px}
+.kpi .v{color:color-mix(in srgb,var(--kc,var(--ink)) 55%,var(--ink))}
+.lotc{display:flex;gap:10px;align-items:center}
+.cq{width:34px;height:34px;border-radius:3px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--cc) 16%,var(--card));color:var(--cc);font:700 12px "Barlow Semi Condensed",sans-serif;letter-spacing:.03em;border:1px solid color-mix(in srgb,var(--cc) 35%,transparent)}
+.ctag{display:inline-block;font-size:12.5px;font-weight:600;color:var(--cc);white-space:nowrap}
+.cats button{border-top:4px solid var(--cc)!important}
+.cats button.on{background:color-mix(in srgb,var(--cc) 12%,var(--card))!important;box-shadow:inset 0 0 0 1px var(--cc)!important;border-color:var(--cc)!important}
+.offer .ot{background:color-mix(in srgb,var(--cc) 14%,var(--card))!important;border-bottom:3px solid var(--cc)!important}
+.route{background:var(--pri)!important;border-bottom:0!important}
+.route .lbl{color:#dbe6fb!important}
+.route .step{color:#dbe6fb}
+.route .step:hover{background:rgba(255,255,255,.12)}
+.route .step .d{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+.route .step.done{color:#fff}.route .step.done .d{background:#fff;border-color:#fff;color:var(--pri)}
+.route .step.now{color:#fff;background:rgba(255,255,255,.16)}.route .step.now .d{background:#ffc83d;border-color:#ffc83d;color:#1e2329}
+.route .sep{background:rgba(255,255,255,.35)}
+.brand svg rect{fill:#ffc83d}.brand svg path{stroke:#1e2329}
+.nav a.on{border-left-color:#ffc83d!important}
+.nav a .nc{width:26px;height:26px;border-radius:3px;display:grid;place-items:center;background:color-mix(in srgb,var(--nc) 30%,transparent);color:#fff;flex:none}
+.nav a .nc svg{width:16px;height:16px}
+.nav a.on .nc{background:var(--nc)}
+.demo-tag i{background:#ffc83d!important}
+.cal{table-layout:fixed;min-width:520px}
+.cal th:first-child,.cal td:first-child{width:86px}
+.cal td{padding:6px 8px;height:62px;vertical-align:top;border-right:1px solid var(--line)}
+.cal td:last-child{border-right:0}
+.slot{border-radius:3px;padding:6px 9px;background:color-mix(in srgb,var(--cc) 13%,var(--card));border-left:4px solid var(--cc);font-size:13px;line-height:1.35;height:100%}
+.slot b{display:block;font-size:13.5px}
+.slot.pend{border-left-style:dashed;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--cc) 10%,var(--card)) 0 8px,var(--card) 8px 16px)}
+.freeb{width:100%;height:100%;min-height:48px;border:1px dashed var(--line);background:none;color:var(--mut);border-radius:3px;cursor:pointer;font-size:12.5px}
+.freeb:hover{border-color:var(--acc);color:var(--acc)}
+.blk{height:100%;min-height:48px;border-radius:3px;padding:6px 9px;font-size:12.5px;color:var(--mut);background:repeating-linear-gradient(45deg,var(--sur) 0 6px,var(--card) 6px 12px);border:1px solid var(--line);display:flex;justify-content:space-between;gap:6px}
+.blk button{border:0;background:none;color:var(--mut);cursor:pointer;padding:0;min-width:24px}
+.past{color:var(--line);font-size:13px}
+.now-row td{background:color-mix(in srgb,#ffc83d 10%,transparent)}
+.aibox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:3px;background:var(--sur);margin-bottom:18px}
+.aibox .pv{width:150px;height:110px;border-radius:3px;overflow:hidden;background:var(--card);border:1px dashed var(--line);display:grid;place-items:center;color:var(--mut)}
+.aibox .pv img,.aibox .pv svg.photo{width:100%;height:100%;object-fit:cover;display:block}
+.aibtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.prog{height:6px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:10px}
+.prog span{display:block;height:100%;width:40%;background:var(--pri);animation:pr 1.1s ease-in-out infinite}
+@keyframes pr{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){.prog span{animation:none;width:70%}}
+.aifill{background:color-mix(in srgb,#ffc83d 14%,var(--card))!important;border-color:#e0a800!important}
+.aitag{display:inline-block;background:#ffc83d;color:#1e2329;font-size:11px;font-weight:700;padding:0 5px;border-radius:2px;margin-left:6px;vertical-align:1px}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:92px 14px minmax(0,1fr);gap:10px;font-size:13.5px;padding-bottom:12px;position:relative}
+.tl li .w{color:var(--mut);font-size:12.5px;white-space:nowrap}
+.tl li .dot{width:12px;height:12px;border-radius:2px;background:var(--cc,var(--pri));margin-top:4px;position:relative}
+.tl li:not(:last-child) .dot::after{content:"";position:absolute;left:5px;top:14px;width:2px;height:calc(100% + 12px);background:var(--line)}
+.stars{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.stars span.lb{min-width:150px;font-size:13px;color:var(--mut)}
+.stars button{border:0;background:none;font-size:22px;line-height:1;color:var(--line);cursor:pointer;padding:2px;min-height:32px;min-width:28px}
+.stars button.on{color:#f2a900}
+.rate{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:var(--sur);margin-top:6px}
+.star{color:#f2a900}
+.mapw{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.mapsvg{width:100%;height:auto;display:block;background:color-mix(in srgb,var(--pri) 5%,var(--card))}
+.mapsvg text{paint-order:stroke;stroke:var(--card);stroke-width:4px;font-family:Barlow,sans-serif}
+.pin{cursor:pointer}
+.fabrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 16px;cursor:pointer;min-height:56px}
+.fabrow:hover{background:var(--sur)}
+.fabrow .km{margin-left:auto;text-align:right;white-space:nowrap}
+.daypick{display:flex;gap:6px;flex-wrap:wrap}
+.daypick button{width:44px;height:40px;border:1px solid var(--line);background:var(--card);border-radius:3px;cursor:pointer;font-weight:600}
+.daypick button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.sw{width:46px;height:26px;border-radius:13px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--ok)}.sw.on::after{left:23px}
+.rowc{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rowc:last-child{border-bottom:0}
+.rowc .grow{flex:1 1 220px}
+@media(max-width:760px){.mapw{grid-template-columns:minmax(0,1fr)}.aibox{grid-template-columns:minmax(0,1fr)}.aibox .pv{width:100%;height:160px}}
+.tabs{display:none}
+.mreset{display:none!important}
+.mtop{display:none}
+@media(max-width:980px){.grid2,.pick{grid-template-columns:minmax(0,1fr)}.wiz{grid-template-columns:minmax(0,1fr)}.wsteps{flex-direction:row;overflow-x:auto}.wsteps div{white-space:nowrap}}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr)}
+.rail{display:none}
+.mtop{display:flex;align-items:center;gap:10px;background:var(--rail);color:#fff;padding:10px 16px}
+.mtop .brand{padding:0;font-size:17px;color:#fff}.mtop .role{margin:0 0 0 auto;width:190px}
+.top{padding:8px 16px}.clock{display:none}
+.route{padding:10px 16px}.hint{margin:12px 16px 0}
+.view{padding:18px 16px 90px}
+.tabs{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);z-index:10;overflow-x:auto}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;padding:8px 6px 10px;color:var(--mut);text-decoration:none;min-width:68px;cursor:pointer;position:relative}
+.tabs a.on{color:var(--acc);font-weight:600}
+.tabs a .ct{position:absolute;top:4px;right:calc(50% - 20px);background:var(--coral);color:#fff;border-radius:2px;font-size:10px;padding:0 5px}
+.fg{grid-template-columns:minmax(0,1fr)}
+.kpi{border-right:0;border-bottom:1px solid var(--line)}
+.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-size:12.5px;text-align:left}.stack td:empty{display:none}.stack td:first-child{display:block;text-align:left;padding-bottom:6px}.stack td:first-child::before{content:none}
+.toast{bottom:84px}.notif{top:118px;right:16px}.mreset{display:inline-flex!important}
+.ordercard{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="layer"></div>
+<script>
+{
+const DEMO_NOW = new Date(2026,11,2,12,10);
+const fmt = n => n.toLocaleString('ro-RO',{maximumFractionDigits:2});
+const mdl = n => fmt(Math.round(n)) + ' MDL';
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = {
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ box:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+ inbox:'<path d="M4 13h4l2 3h4l2-3h4"/><path d="M5 5h14l1 8v6H4v-6z"/>',
+ truck:'<path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ store:'<path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18"/><path d="M9 20v-6h6v6"/>',
+ receipt:'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ check:'<path d="m5 12 5 5 9-10"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ arrow:'<path d="M9 6l6 6-6 6"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ repeat:'<path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
+ qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>'
+};
+const ic = (n,c='') => `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const LOGO = '<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="3" fill="#1f5fd1"/><path d="M8 21V13l8-4 8 4v8l-8 4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 13l8 4 8-4M16 17v8" fill="none" stroke="#fff" stroke-width="2.2"/></svg>';
+
+const CATS = [
+ {id:'lactate',n:'Lactate',d:'lapte, iaurt, brânză'},
+ {id:'panificatie',n:'Panificație',d:'pâine, patiserie'},
+ {id:'carne',n:'Carne',d:'mezeluri, semifabricate'},
+ {id:'legume',n:'Legume și fructe',d:'proaspete, procesate'},
+ {id:'conserve',n:'Conserve',d:'borcane, sucuri'}
+];
+const CC={lactate:'#2f7de1',panificatie:'#d9851a',carne:'#d63c3c',legume:'#2b9a55',conserve:'#8a52d6'};
+const CI={lactate:'LA',panificatie:'PA',carne:'CA',legume:'LF',conserve:'CO'};
+const lotCell = l => `<div class="lotc"><span class="cq" style="--cc:${CC[l.cat]||'#888'}">${CI[l.cat]||'?'}</span><div><b>${esc(l.prod)}</b><div class="sub mono">${l.id}</div></div></div>`;
+const catTag = id => `<span class="ctag" style="--cc:${CC[id]||'#888'}">${catN(id)}</span>`;
+const catN = id => (CATS.find(c=>c.id===id)||{}).n||id;
+const ROUTES = {
+ rapid:{n:'Vânzare rapidă',d:'doar cantine până la 18:00, apoi Furaje',chip:'c-warn'},
+ piata:{n:'Piață B2B',d:'toți cumpărătorii verificați',chip:'c-info'},
+ furaje:{n:'Furaje',d:'ferme și producători de furaje',chip:'c-mut'}
+};
+
+const FABS = {
+ nord:{n:'Combinatul Alimentar Nord SA',s:'Combinatul Nord',km:4,a:-35,r:4.8,nr:37,adr:'str. Industrială 12, Bălți · poarta 2'},
+ pan:{n:'Panificația Bălți SA',s:'Panificația',km:2,a:55,r:4.6,nr:52,adr:'str. Ștefan cel Mare 101, Bălți'},
+ lac:{n:'Lactis Râșcani SRL',s:'Lactis',km:18,a:-115,r:4.9,nr:21,adr:'or. Râșcani, str. Fabricii 3'},
+ con:{n:'Conserve Fălești SA',s:'Conserve Fălești',km:31,a:205,r:4.4,nr:14,adr:'or. Fălești, str. Industriei 7'}
+};
+const fabOf = l => FABS[(l&&l.fab)||'nord'];
+const ME = 'Cantina Liceului Teoretic nr. 3';
+const DAYW = [3,4], DAYN = ['L','Ma','Mi','J','V','S','D'];
+const pad = n => String(n).padStart(2,'0');
+const slotLabel = sl => sl ? `${sl.d?'mâine':'azi'}, ${pad(sl.h)}:00–${pad(sl.h+1)}:00 · Rampa ${sl.r}` : '';
+const daysTxt = ds => ds.length===5&&ds.every((d,i)=>d===i+1) ? 'luni–vineri' : ds.map(d=>DAYN[d-1]).join(', ');
+function mkLog(l, extra){
+ const c = l.status==='vandut' ? '29 nov' : '02 dec';
+ return [{w:c+' 06:40',t:'Lot înregistrat de Natalia Rusu, manager producție'},
+  {w:c+' 06:42',t:'Certificat ANSA atașat · nr. 4418/2026'},
+  {w:c+' 06:45',t:'Temperatură la depozitare: '+(l.temp==='ambient'?'ambient, 19 °C':'+4,1 °C')},
+  {w:c+' 06:46',t:'Publicat pe canalul '+ROUTES[l.route].n}].concat(extra||[]);
+}
+let S;
+function seed(){
+ const h = x => new Date(DEMO_NOW.getTime()+x*3600e3);
+ S = {
+  role:'fabrica', view:'panou', step:0, notifOpen:false,
+  lots:[
+   {id:'L-1202-07',prod:'Iaurt natural 3,2% 400 g',cat:'lactate',qty:820,left:820,price:9.5,orig:18,exp:h(30),temp:'+2…+6 °C',route:'rapid',status:'activ'},
+   {id:'L-1202-05',prod:'Pâine albă feliată 500 g',cat:'panificatie',qty:340,left:120,price:4,orig:9.8,exp:h(20),temp:'ambient',route:'rapid',status:'activ'},
+   {id:'L-1201-11',prod:'Brânză de vaci 9% vrac',cat:'lactate',qty:260,left:260,price:38,orig:62,exp:h(96),temp:'+2…+6 °C',route:'piata',status:'activ'},
+   {id:'L-1201-09',prod:'Suc de mere 1 L, etichetă greșită',cat:'conserve',qty:1500,left:900,price:7,orig:16,exp:h(24*120),temp:'ambient',route:'piata',status:'activ'},
+   {id:'L-1130-03',prod:'Chefir 2,5% 1 L',cat:'lactate',qty:400,left:0,price:8,orig:15,exp:h(-10),temp:'+2…+6 °C',route:'rapid',status:'vandut'},
+   {id:'L-1129-02',prod:'Coji și resturi de panificație',cat:'panificatie',qty:1200,left:0,price:1.2,orig:0,exp:h(-30),temp:'ambient',route:'furaje',status:'vandut'}
+  ],
+  reqs:[
+   {id:'C-4471',lot:'L-1201-11',buyer:'Grădinița nr. 14, Bălți',btype:'cantină',qty:60,price:38,status:'nou',when:'azi, 10:42',pickup:'mâine, 08:00–10:00'},
+   {id:'C-4468',lot:'L-1201-09',buyer:'Restaurant Codru SRL',btype:'HoReCa',qty:300,price:6,status:'nou',when:'azi, 09:15',pickup:'03 dec, 14:00–16:00'},
+   {id:'C-4460',lot:'L-1202-05',buyer:'Cantina Spitalului Raional Fălești',btype:'cantină',qty:220,price:4,status:'acceptat',code:'381 604',when:'azi, 08:05',pickup:'azi, 15:00–16:00'},
+   {id:'C-4452',lot:'L-1201-09',buyer:'Liceul „Ion Creangă”, Bălți',btype:'cantină',qty:300,price:7,status:'ridicat',code:'902 117',when:'ieri, 16:20',pickup:'ieri'}
+  ],
+  others:[
+   {id:'P-1202-03',fab:'pan',prod:'Covrigi cu susan',cat:'panificatie',qty:90,left:90,price:3,orig:8,exp:h(14),temp:'ambient',route:'rapid',status:'activ'},
+   {id:'P-1202-01',fab:'pan',prod:'Pâine de secară 400 g',cat:'panificatie',qty:150,left:150,price:4.5,orig:11,exp:h(26),temp:'ambient',route:'rapid',status:'activ'},
+   {id:'X-1201-14',fab:'lac',prod:'Lapte pasteurizat 3,2% 1 L',cat:'lactate',qty:500,left:500,price:8,orig:15,exp:h(60),temp:'+2…+6 °C',route:'piata',status:'activ'},
+   {id:'F-1128-02',fab:'con',prod:'Zacuscă 500 g, capac deformat',cat:'conserve',qty:700,left:700,price:12,orig:28,exp:h(24*200),temp:'ambient',route:'piata',status:'activ'},
+   {id:'F-1130-05',fab:'con',prod:'Mazăre verde congelată',cat:'legume',qty:400,left:400,price:9,orig:19,exp:h(24*90),temp:'-18 °C',route:'piata',status:'activ'}
+  ],
+  blocked:{'0-13-2':'Inventar frigider','0-14-2':'Inventar frigider','0-10-1':'Încărcare Linella','0-11-1':'Încărcare Linella','1-10-1':'Încărcare Linella','1-11-1':'Încărcare Linella'},
+  subs:[
+   {id:'R-12',fab:'nord',buyer:ME,prod:'Pâine albă feliată 500 g',cat:'panificatie',qty:50,days:[1,2,3,4,5],h:8,r:2,max:5,status:'activ',since:'18 nov'},
+   {id:'R-15',fab:'nord',buyer:'Grădinița nr. 14, Bălți',prod:'Lapte pasteurizat 2,5% 1 L',cat:'lactate',qty:30,days:[1,3,5],h:9,r:1,max:8,status:'nou',since:''}
+  ],
+  alerts:[{id:1,cat:'lactate',max:10,km:20,on:true},{id:2,cat:'panificatie',max:5,km:10,on:true},{id:3,cat:'carne',max:60,km:40,on:false}],
+  bnotifs:[
+   {t:'Alertă Lactate: Iaurt natural 3,2% la 9,5 MDL/kg, la 4 km.',w:'11:05'},
+   {t:'Comanda recurentă R-12: ridicarea de mâine e confirmată (50 kg pâine, 08:00, Rampa 2).',w:'08:00'}
+  ],
+  myReqs:[{id:'C-4398',fab:'lac',lotName:'Iaurt cu fructe 150 g',cat:'lactate',qty:80,price:6,status:'ridicat',pickup:'28 nov'}],
+  rt:{}, omode:'lista', ofab:'', calday:0,
+  sd:{fab:'nord',prod:'Brânză de vaci 9% vrac',cat:'lactate',qty:20,days:[1,3,5],h:9,max:40},
+  notifs:[
+   {t:'Cerere nouă de la Grădinița nr. 14 pentru Brânză de vaci (60 kg).',w:'10:42'},
+   {t:'Lotul L-1202-05 expiră în mai puțin de 24 h.',w:'09:00'},
+   {t:'Liceul „Ion Creangă” a ridicat comanda C-4452.',w:'ieri'}
+  ],
+  draft:null, filt:'activ', q:'', ocat:'toate'
+ };
+ const RL = {
+  'L-1202-05':[{w:'02 dec 08:05',t:'Cerere: Cantina Spitalului Raional Fălești, 220 kg'},{w:'02 dec 08:20',t:'Cerere acceptată · cod 381 604 · '+'azi 15:00, Rampa 1'}],
+  'L-1201-09':[{w:'01 dec 16:20',t:'Cerere: Liceul „Ion Creangă”, 300 kg'},{w:'01 dec 16:31',t:'Cerere acceptată · cod 902 117'},{w:'01 dec 17:48',t:'Ridicat la poarta 2 · 300 kg · șofer Ion Ceban, auto BL AB 214 · cod verificat'}],
+  'L-1130-03':[{w:'30 nov 09:10',t:'Vândut integral către 3 cantine · 400 kg'}],
+  'L-1129-02':[{w:'29 nov 18:00',t:'Trecut automat pe canalul Furaje (după ora-limită)'},{w:'30 nov 07:30',t:'Ridicat de Ferma Agro-Nord · 1.200 kg'}]
+ };
+ S.lots.forEach(l=>l.log=mkLog(l,RL[l.id]));
+ S.reqs.find(r=>r.id==='C-4471').slot={d:1,h:8,r:1};
+ S.reqs.find(r=>r.id==='C-4468').slot={d:1,h:14,r:2};
+ S.reqs.find(r=>r.id==='C-4460').slot={d:0,h:15,r:1};
+ S.reqs.forEach(r=>{ if(r.slot) r.pickup=slotLabel(r.slot); });
+}
+function occ(d,h,r){
+ const k=`${d}-${h}-${r}`;
+ const q=S.reqs.find(x=>x.slot&&x.slot.d===d&&x.slot.h===h&&x.slot.r===r&&(x.status==='nou'||x.status==='acceptat'||x.status==='contra'));
+ if(q) return {type:'req',x:q};
+ const sb=S.subs.find(x=>x.fab==='nord'&&x.status==='activ'&&x.h===h&&x.r===r&&x.days.includes(DAYW[d]));
+ if(sb) return {type:'sub',x:sb};
+ if(S.blocked[k]) return {type:'block',t:S.blocked[k],k};
+ return null;
+}
+const isPast = (d,h) => d===0 && h<=12;
+function freeSlots(){ const o=[]; for(const d of [0,1]) for(let h=8;h<=17;h++) for(const r of [1,2]) if(!isPast(d,h)&&!occ(d,h,r)) o.push({d,h,r}); return o; }
+function logE(id,t){ const l=lotBy(id); if(l&&l.log) l.log.push({w:'02 dec 12:10',t}); }
+function bn(t){ S.bnotifs.unshift({t,w:'12:10'}); }
+seed();
+try{ /* nothing persisted on purpose: demo resets on reload */ }catch(e){}
+
+const hoursLeft = d => (d - DEMO_NOW)/3600e3;
+function left(d){
+ const h = hoursLeft(d);
+ if(h<=0) return '<span class="sub">expirat</span>';
+ if(h<24) return `<span class="timer dn">${Math.floor(h)} h ${Math.round((h%1)*60)} min</span>`;
+ if(h<72) return `<span class="timer" style="color:var(--amber)">${Math.floor(h/24)} z ${Math.floor(h%24)} h</span>`;
+ return `<span class="timer">${Math.floor(h/24)} zile</span>`;
+}
+const lotBy = id => S.lots.find(l=>l.id===id) || (S.others||[]).find(l=>l.id===id);
+const statusChip = s => ({activ:'<span class="chip c-ok">Activ</span>',rezervat:'<span class="chip c-info">Rezervat</span>',vandut:'<span class="chip c-mut">Vândut</span>',expirat:'<span class="chip c-bad">Expirat</span>'}[s]);
+const reqChip = s => ({nou:'<span class="chip c-warn">Nouă</span>',acceptat:'<span class="chip c-ok">Acceptată</span>',refuzat:'<span class="chip c-bad">Refuzată</span>',contra:'<span class="chip c-info">Contraofertă</span>',ridicat:'<span class="chip c-mut">Ridicată</span>',asteapta:'<span class="chip c-warn">În așteptare</span>'}[s]);
+
+/* ---------- demo route ---------- */
+const STEPS = [
+ {t:'Fabrica publică un lot',role:'fabrica',view:'lotnou',h:'Ești Fabrica. Completează cei 4 pași și publică lotul — platforma alege singură canalul de vânzare.'},
+ {t:'Cantina rezervă',role:'cumparator',view:'oferte',h:'Acum ești Cantina. Deschide lotul publicat adineauri și apasă „Rezervă”.'},
+ {t:'Fabrica acceptă',role:'fabrica',view:'cereri',h:'Înapoi la Fabrică: cererea cantinei a apărut în „Cereri”. Acceptă-o — se generează un cod de ridicare.'},
+ {t:'Ridicare cu cod',role:'fabrica',view:'ridicari',h:'Șoferul cantinei arată codul la poartă. Introdu codul (îl găsești în lista din dreapta) și confirmă ridicarea.'},
+ {t:'Raportul lunii',role:'fabrica',view:'rapoarte',h:'Gata! Vânzarea intră automat în raportul lunar: kilograme salvate, venit, CO₂ evitat.'}
+];
+function go(role,view){S.role=role;S.view=view;S.notifOpen=false;render();document.querySelector('.view')?.scrollTo(0,0)}
+
+/* ---------- shell ---------- */
+const NCOL = {"panou": "#1f5fd1", "lotnou": "#1e9e5a", "loturi": "#0f9bb0", "cereri": "#e07b12", "ridicari": "#7b4fd6", "rapoarte": "#d63c3c", "oferte": "#1e9e5a", "comenzi": "#e07b12", "calendar": "#0e7490", "recurente": "#7b4fd6", "alerte": "#d63c3c"};
+const NAV = {
+ fabrica:[['panou','grid','Panou'],['lotnou','plus','Lot nou'],['loturi','box','Loturi'],['cereri','inbox','Cereri'],['ridicari','truck','Ridicări'],['calendar','calendar','Calendar rampă'],['rapoarte','chart','Rapoarte']],
+ cumparator:[['oferte','store','Oferte'],['comenzi','receipt','Comenzile mele'],['recurente','repeat','Recurente'],['alerte','bell','Alerte']]
+};
+const ORG = {fabrica:['Combinatul Alimentar Nord SA','Bălți · IDNO 1003602000000 · verificat'],cumparator:['Cantina Liceului Teoretic nr. 3','Bălți · cumpărător tip cantină · verificat']};
+function counts(v){
+ if(v==='cereri') return S.reqs.filter(r=>r.status==='nou').length + S.subs.filter(x=>x.fab==='nord'&&x.status==='nou').length;
+ if(v==='ridicari') return S.reqs.filter(r=>r.status==='acceptat').length;
+ if(v==='comenzi') return S.myReqs.filter(r=>r.status==='acceptat'||r.status==='contra'||(r.status==='ridicat'&&!r.rated)).length;
+ return 0;
+}
+function render(){
+ if(S.step===4&&S.view==='rapoarte') S.step=5;
+ const nav = NAV[S.role];
+ const roleSw = `<div class="role" role="tablist" aria-label="Rol în demo"><button class="${S.role==='fabrica'?'on':''}" data-role="fabrica">Fabrică</button><button class="${S.role==='cumparator'?'on':''}" data-role="cumparator">Cumpărător</button></div>`;
+ const st = STEPS[S.step];
+ document.getElementById('app').innerHTML = `
+ <aside class="rail">
+  <div class="brand">${LOGO}Stockhood</div>
+  ${roleSw}
+  <div class="org"><b>${ORG[S.role][0]}</b>${ORG[S.role][1]}</div>
+  <nav class="nav">${nav.map(([v,i,n])=>{const c=counts(v);return `<a class="${S.view===v?'on':''}" data-view="${v}"><span class="nc" style="--nc:${NCOL[v]}">${ic(i)}</span>${n}${c?`<span class="ct">${c}</span>`:''}</a>`}).join('')}</nav>
+  <div class="railfoot">Mod demonstrativ: nimic nu se salvează, datele sunt exemple.<button data-reset>Repornește demo-ul</button></div>
+ </aside>
+ <section class="main">
+  <div class="mtop"><div class="brand">${LOGO}Stockhood</div>${roleSw}</div>
+  <div class="top">
+   <span class="demo-tag"><i></i>Demo · ${esc(ORG[S.role][0])}</span>
+   <span class="clock">${ic('clock')} Miercuri, 2 dec 2026 · 12:10</span>
+   <button class="btn sm mreset" data-reset>Repornește</button><button class="bell" data-bell aria-label="Notificări">${ic('bell')}${(()=>{const L=S.role==='fabrica'?S.notifs:S.bnotifs;return L.length?`<b>${L.length}</b>`:''})()}</button>
+  </div>
+  <div class="route" aria-label="Scenariu demo">
+   <span class="lbl">Scenariu demo</span>
+   ${STEPS.map((s,i)=>`${i?'<span class="sep"></span>':''}<button class="step ${i<S.step?'done':i===S.step?'now':''}" data-step="${i}"><span class="d">${i<S.step?'✓':i+1}</span>${s.t}</button>`).join('')}
+  </div>
+  ${S.step<5?`<div class="hint">${ic('info')}<div><b>Pasul ${S.step+1}.</b> ${st.h}</div>${(S.role!==st.role||S.view!==st.view)?`<button class="btn sm pri" data-step="${S.step}">Du-mă acolo</button>`:''}</div>`:`<div class="hint">${ic('check')}<div><b>Ai parcurs tot fluxul.</b> Poți explora liber sau repornești demo-ul din meniu.</div></div>`}
+  <div class="view">${VIEWS[S.view]()}</div>
+  ${S.notifOpen?`<div class="notif">${(S.role==='fabrica'?S.notifs:S.bnotifs).map(n=>`<div>${esc(n.t)}<div class="sub" style="padding:2px 0 0;border:0">${n.w}</div></div>`).join('')||'<div>Nicio notificare nouă.</div>'}</div>`:''}
+ </section>
+ <nav class="tabs">${nav.map(([v,i,n])=>{const c=counts(v);return `<a class="${S.view===v?'on':''}" data-view="${v}">${ic(i)}${n}${c?`<span class="ct">${c}</span>`:''}</a>`}).join('')}</nav>`;
+}
+
+/* ---------- views ---------- */
+const VIEWS = {};
+VIEWS.panou = () => {
+ const act = S.lots.filter(l=>l.status==='activ');
+ const sold = S.reqs.filter(r=>r.status==='ridicat');
+ const kgMonth = 4120 + sold.reduce((a,r)=>a+r.qty,0) - 300;
+ const rev = 31840 + sold.reduce((a,r)=>a+r.qty*r.price,0) - 2100;
+ const nNew = S.reqs.filter(r=>r.status==='nou').length;
+ const urgent = act.filter(l=>hoursLeft(l.exp)<24);
+ const week = [['18–24 nov',[620,180,90]],['25 nov–1 dec',[880,240,210]],['2 dec (azi)',[220+sold.filter(r=>r.when.startsWith('azi')).reduce((a,r)=>a+r.qty,0),0,0]]];
+ const maxW = Math.max(...week.map(w=>w[1].reduce((a,b)=>a+b,0)));
+ const cols = ['#e07b12','#1f5fd1','#1e9e5a'];
+ return `
+ <div class="head"><div><h1>Bună ziua, Natalia</h1><p>${act.length} loturi active · ${urgent.length===1?'1 lot expiră':urgent.length+' loturi expiră'} azi · ${nNew} cereri așteaptă răspuns</p></div>
+ <div class="act"><button class="btn pri" data-go="lotnou">${ic('plus')} Lot nou</button></div></div>
+ <div class="kpis">
+  <div class="kpi k-g"><div class="l"><span class="ki">${ic('box')}</span>Valorificat în decembrie</div><div class="v num">${fmt(kgMonth)}<small>kg</small></div><div class="c up">+18% față de noiembrie</div></div>
+  <div class="kpi k-b"><div class="l"><span class="ki">${ic('chart')}</span>Venit din surplus</div><div class="v num">${fmt(rev)}<small>MDL</small></div><div class="c up">+12% față de noiembrie</div></div>
+  <div class="kpi k-o"><div class="l"><span class="ki">${ic('inbox')}</span>Cereri noi</div><div class="v">${nNew}</div><div class="c sub">răspuns mediu 38 min</div></div>
+  <div class="kpi k-r"><div class="l"><span class="ki">${ic('clock')}</span>Risc de aruncare azi</div><div class="v num">${fmt(urgent.reduce((a,l)=>a+l.left,0))}<small>kg</small></div><div class="c dn">${urgent.length===1?'1 lot':urgent.length+' loturi'} sub 24 h</div></div>
+ </div>
+ <div class="grid2">
+  <div class="panel"><div class="ph"><h2>Loturi active</h2><button class="btn sm ghost x" data-go="loturi">Toate ${ic('arrow')}</button></div>
+   <div class="scroll"><table class="stack"><thead><tr><th>Lot</th><th>Canal</th><th class="r">Disponibil</th><th class="r">Preț</th><th>Expiră în</th></tr></thead><tbody>
+   ${act.map(l=>`<tr class="click" data-lot="${l.id}"><td>${lotCell(l)}</td><td><span class="chip ${ROUTES[l.route].chip}">${ROUTES[l.route].n}</span></td><td class="r num">${fmt(l.left)} kg</td><td class="r num">${fmt(l.price)} MDL</td><td>${left(l.exp)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Niciun lot activ.</td></tr>'}
+   </tbody></table></div></div>
+  <div style="display:grid;gap:20px">
+   <div class="panel"><div class="ph"><h2>De făcut acum</h2></div><div class="todo">
+    ${nNew?`<button data-go="cereri"><span class="ti" style="background:var(--amberbg);color:var(--amber)">${ic('inbox')}</span><span><b>Răspunde la ${nNew} ${nNew===1?'cerere':'cereri'}</b><div class="sub">cumpărătorii așteaptă confirmarea</div></span><span class="arr">${ic('arrow')}</span></button>`:''}
+    ${S.subs.filter(x=>x.fab==='nord'&&x.status==='nou').map(x=>`<button data-go="cereri"><span class="ti" style="background:color-mix(in srgb,#7b4fd6 14%,var(--card));color:#7b4fd6">${ic('repeat')}</span><span><b>Cerere recurentă: ${esc(x.buyer)}</b><div class="sub">${fmt(x.qty)} kg ${esc(x.prod)} · ${daysTxt(x.days)}</div></span><span class="arr">${ic('arrow')}</span></button>`).join('')}
+    ${S.reqs.filter(r=>r.status==='acceptat').map(r=>`<button data-go="ridicari"><span class="ti" style="background:var(--bluebg);color:var(--blue)">${ic('truck')}</span><span><b>Ridicare ${esc(r.pickup)}</b><div class="sub">${esc(r.buyer)}</div></span><span class="arr">${ic('arrow')}</span></button>`).join('')}
+    ${urgent.map(l=>`<button data-lot="${l.id}"><span class="ti" style="background:var(--coralbg);color:var(--coral)">${ic('clock')}</span><span><b>${esc(l.prod)}</b><div class="sub">expiră în ${Math.floor(hoursLeft(l.exp))} h · ${fmt(l.left)} kg rămase</div></span><span class="arr">${ic('arrow')}</span></button>`).join('')}
+   </div></div>
+   <div class="panel"><div class="ph"><h2>Kilograme valorificate pe săptămână</h2></div><div class="pb"><div class="bars">
+    ${week.map(([n,v])=>{const t=v.reduce((a,b)=>a+b,0);return `<div class="bar"><span class="sub">${n.split(' ')[0]} ${n.split(' ')[1]||''}</span><div class="t">${v.map((x,i)=>`<span style="width:${x/maxW*100}%;background:${cols[i]}"></span>`).join('')}</div><span class="r num">${fmt(t)} kg</span></div>`}).join('')}
+   </div><div class="legend"><span><i style="background:${cols[0]}"></i>Cantine</span><span><i style="background:${cols[1]}"></i>Piață B2B</span><span><i style="background:${cols[2]}"></i>Furaje</span></div></div></div>
+  </div>
+ </div>`;
+};
+
+VIEWS.loturi = () => {
+ const f = S.filt, q = S.q.toLowerCase();
+ const list = S.lots.filter(l=>(f==='toate'||l.status===f)&&(!q||l.prod.toLowerCase().includes(q)||l.id.toLowerCase().includes(q)));
+ return `<div class="head"><div><h1>Loturi</h1><p>Tot surplusul publicat de fabrică, cu stocul rămas și termenul de valabilitate.</p></div><div class="act"><button class="btn pri" data-go="lotnou">${ic('plus')} Lot nou</button></div></div>
+ <div class="filters"><div class="seg">${[['activ','Active'],['vandut','Vândute'],['toate','Toate']].map(([k,n])=>`<button class="${f===k?'on':''}" data-filt="${k}">${n} (${k==='toate'?S.lots.length:S.lots.filter(l=>l.status===k).length})</button>`).join('')}</div>
+ <div class="search">${ic('search')}<input id="q" class="inp" placeholder="Caută produs sau cod lot" value="${esc(S.q)}"></div></div>
+ <div class="panel"><div class="scroll"><table class="stack"><thead><tr><th>Lot</th><th>Categorie</th><th>Canal</th><th class="r">Cantitate</th><th class="r">Rămas</th><th class="r">Preț / kg</th><th>Expiră în</th><th>Stare</th></tr></thead><tbody>
+ ${list.map(l=>`<tr class="click" data-lot="${l.id}"><td>${lotCell(l)}</td><td>${catTag(l.cat)}</td><td><span class="chip ${ROUTES[l.route].chip}">${ROUTES[l.route].n}</span></td><td class="r num">${fmt(l.qty)} kg</td><td class="r num">${fmt(l.left)} kg</td><td class="r num">${fmt(l.price)} MDL</td><td>${left(l.exp)}</td><td>${statusChip(l.status)}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Niciun lot nu corespunde căutării.</td></tr>'}
+ </tbody></table></div></div>`;
+};
+
+/* wizard */
+const PHOTO = `<svg class="photo" viewBox="0 0 150 110" aria-label="Poză exemplu: lăzi cu smântână"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ced4"/><stop offset="1" stop-color="#8c949c"/></linearGradient></defs><rect width="150" height="110" fill="url(#lg)"/><rect y="86" width="150" height="24" fill="#6b5a45"/>${[0,1].map(r=>[0,1,2].map(c=>`<g transform="translate(${8+c*46} ${14+r*36})"><rect width="42" height="32" fill="#2f6fd0"/><rect x="2" y="2" width="38" height="8" fill="#245bb0"/>${[0,1,2].map(i=>`<ellipse cx="${8+i*13}" cy="18" rx="5.5" ry="4" fill="#f4f4ee"/><rect x="${2.5+i*13}" y="18" width="11" height="9" fill="#e9e9e1"/><rect x="${2.5+i*13}" y="21" width="11" height="3" fill="#e2a72e"/>`).join('')}</g>`).join('')).join('')}</svg>`;
+function runAI(){
+ const d=S.draft; d.ai='run'; render();
+ setTimeout(()=>{ if(S.draft!==d) return; Object.assign(d,{ai:'done',prod:'Smântână 20% 400 g',cat:'lactate',qty:480,hours:40,temp:'+2…+6 °C',note:'Dată de lot imprimată greșit pe ambalaj, produs conform.',orig:42,price:21,aif:['prod','cat','qty','note','hours','temp']}); if(S.view==='lotnou') render(); },1500);
+}
+const aiC = (d,f) => d.aif&&d.aif.includes(f) ? ' aifill' : '';
+const aiT = (d,f) => d.aif&&d.aif.includes(f) ? '<span class="aitag">AI</span>' : '';
+function newDraft(){return {s:0,cat:'lactate',prod:'Lapte pasteurizat 2,5% 1 L',qty:600,orig:14,price:7,hours:36,temp:'+2…+6 °C',ansa:true,note:'Ambalaj secundar deteriorat, produs intact.'}}
+const autoRoute = d => d.hours<=48 ? 'rapid' : 'piata';
+VIEWS.lotnou = () => {
+ const d = S.draft || (S.draft = newDraft());
+ const names = ['Produs','Calitate','Preț și canal','Confirmare'];
+ const r = autoRoute(d);
+ let body = '';
+ if(d.s===0) body = `<div class="aibox"><div class="pv">${d.photo==='sample'?PHOTO:d.photo?`<img src="${d.photo}" alt="Poza lotului">`:ic('camera')}</div>
+  <div><b>Fă o poză lotului și completăm formularul pentru tine</b><div class="sub">AI recunoaște produsul, ambalajul și estimează cantitatea după numărul de lăzi. Tu doar verifici.</div>
+  ${d.ai==='run'?'<div class="prog"><span></span></div><div class="help">Se analizează imaginea…</div>':d.ai==='done'?`<div class="help" style="color:var(--ink)"><b>Recunoscut:</b> Smântână 20%, pahar 400 g · 24 lăzi ≈ 480 kg · încredere 94%. Câmpurile marcate cu <span class="aitag">AI</span> au fost completate automat.</div>`:''}
+  <div class="aibtns"><label class="btn sm" for="photo">${ic('camera')} Fă / încarcă poză</label><input type="file" id="photo" accept="image/*" capture="environment" hidden><button class="btn sm" data-sample>Folosește poza exemplu</button></div></div></div>
+  <h3 style="margin-bottom:12px">Ce produs aveți în surplus?${aiT(d,'cat')}</h3>
+  <div class="cats">${CATS.map(c=>`<button class="${d.cat===c.id?'on':''}" data-cat="${c.id}" style="--cc:${CC[c.id]}">${c.n}<span>${c.d}</span></button>`).join('')}</div>
+  <div class="fg" style="margin-top:18px"><div class="full"><label class="f" for="d-prod">Denumire produs${aiT(d,'prod')}</label><input id="d-prod" class="inp${aiC(d,'prod')}" data-d="prod" value="${esc(d.prod)}"></div>
+  <div><label class="f" for="d-qty">Cantitate (kg)${aiT(d,'qty')}</label><input id="d-qty" class="inp${aiC(d,'qty')}" type="number" min="1" data-d="qty" value="${d.qty}"></div>
+  <div><label class="f" for="d-note">Motivul surplusului${aiT(d,'note')}</label><input id="d-note" class="inp${aiC(d,'note')}" data-d="note" value="${esc(d.note)}"></div></div>`;
+ if(d.s===1) body = `<h3 style="margin-bottom:12px">Termen și condiții de păstrare</h3><div class="fg">
+  <div><label class="f" for="d-hours">Expiră peste (ore)${aiT(d,'hours')}</label><input id="d-hours" class="inp${aiC(d,'hours')}" type="number" min="1" data-d="hours" value="${d.hours}"><div class="help">Sub 48 h lotul intră automat în vânzare rapidă.</div></div>
+  <div><label class="f" for="d-temp">Temperatură de păstrare${aiT(d,'temp')}</label><select id="d-temp" class="inp${aiC(d,'temp')}" data-d="temp">${['+2…+6 °C','-18 °C','ambient'].map(t=>`<option ${d.temp===t?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div class="full"><label style="display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer;min-height:44px"><input type="checkbox" data-d="ansa" ${d.ansa?'checked':''} style="width:20px;height:20px">Certificat ANSA atașat (Certificat_ANSA_lot.pdf)</label><div class="help">În versiunea reală documentul se încarcă din calculator sau telefon.</div></div></div>`;
+ if(d.s===2) body = `<h3 style="margin-bottom:12px">Prețul și unde se vinde</h3><div class="fg">
+  <div><label class="f" for="d-orig">Preț obișnuit (MDL / kg)</label><input id="d-orig" class="inp" type="number" step="0.1" data-d="orig" value="${d.orig}"></div>
+  <div><label class="f" for="d-price">Preț pentru surplus (MDL / kg)</label><input id="d-price" class="inp" type="number" step="0.1" data-d="price" value="${d.price}"><div class="help">Reducere ${d.orig?Math.round((1-d.price/d.orig)*100):0}% · valoare totală ${mdl(d.qty*d.price)}</div></div>
+  <div class="full routebox"><div><b>Canal ales automat: ${ROUTES[r].n}</b><div class="sub">${r==='rapid'?'Lotul expiră în mai puțin de 48 h, deci îl văd întâi cantinele.':'Lotul are termen suficient și se vinde tuturor cumpărătorilor verificați.'}</div></div>
+   <div class="rline">${r==='rapid'?`<span class="rnode on">Cantine · până la 18:00</span><span class="rarr">${ic('arrow')}</span><span class="rnode">Furaje · după 18:00</span>`:`<span class="rnode on">Piață B2B</span><span class="rarr">${ic('arrow')}</span><span class="rnode">Furaje · cu 24 h înainte de expirare</span>`}</div></div></div>`;
+ if(d.s===3) body = `<h3 style="margin-bottom:14px">Verifică și publică</h3><dl class="summary">
+  <dt>Produs</dt><dd>${esc(d.prod)}</dd><dt>Categorie</dt><dd>${catN(d.cat)}</dd><dt>Cantitate</dt><dd class="num">${fmt(d.qty)} kg</dd>
+  <dt>Expiră peste</dt><dd>${d.hours} h · ${esc(d.temp)}</dd><dt>Preț</dt><dd class="num">${fmt(d.price)} MDL / kg (în loc de ${fmt(d.orig)})</dd>
+  <dt>Canal</dt><dd>${ROUTES[r].n} · ${ROUTES[r].d}</dd><dt>Documente</dt><dd>${d.ansa?'Certificat ANSA atașat':'<span style="color:var(--coral)">Lipsește certificatul ANSA</span>'}</dd></dl>`;
+ return `<div class="head"><div><h1>Lot nou</h1><p>Patru pași scurți. Durează cam un minut.</p></div></div>
+ <div class="wiz"><div class="wsteps">${names.map((n,i)=>`<div class="${i===d.s?'on':i<d.s?'ok':''}"><span class="d">${i<d.s?'✓':i+1}</span>${n}</div>`).join('')}</div>
+ <div class="panel"><div class="pb">${body}</div>
+ <div class="wfoot">${d.s?`<button class="btn" data-wiz="-1">Înapoi</button>`:`<button class="btn ghost" data-go="panou">Renunță</button>`}
+ ${d.s<3?`<button class="btn pri" data-wiz="1">Continuă ${ic('arrow')}</button>`:`<button class="btn pri" data-publish ${d.ansa?'':'disabled'}>${ic('check')} Publică lotul</button>`}</div></div></div>`;
+};
+
+VIEWS.cereri = () => {
+ const list = S.reqs.filter(r=>r.status!=='ridicat');
+ const subs = S.subs.filter(x=>x.fab==='nord'&&x.status!=='refuzat');
+ return `<div class="head"><div><h1>Cereri de la cumpărători</h1><p>Acceptă, refuză sau propune alt preț. Cumpărătorul primește răspunsul imediat.</p></div></div>
+ <div class="panel" style="margin-bottom:20px"><div class="ph"><h2>Cereri recurente</h2><span class="sub x">acceptate o dată, se programează singure în calendar</span></div>
+ ${subs.map(x=>`<div class="rowc"><span class="cq" style="--cc:${CC[x.cat]}">${ic('repeat')}</span><div class="grow"><b>${esc(x.buyer)}</b><div class="sub">${fmt(x.qty)} kg ${esc(x.prod)} · ${daysTxt(x.days)} la ${pad(x.h)}:00 · Rampa ${x.r} · max ${fmt(x.max)} MDL/kg</div></div>
+ ${x.status==='nou'?`<div style="display:flex;gap:6px"><button class="btn sm pri" data-sacc="${x.id}">${ic('check')} Acceptă</button><button class="btn sm bad" data-srej="${x.id}">Refuză</button></div>`:`<span class="chip ${x.status==='activ'?'c-ok':'c-mut'}">${x.status==='activ'?'Activă din '+(x.since||'azi'):'Pe pauză'}</span>`}</div>`).join('')||'<div class="empty">Nicio cerere recurentă.</div>'}</div>
+ <div class="panel"><div class="scroll"><table class="stack"><thead><tr><th>Cumpărător</th><th>Lot</th><th class="r">Cantitate</th><th class="r">Preț oferit</th><th>Ridicare</th><th>Stare</th><th class="r">Acțiuni</th></tr></thead><tbody>
+ ${list.map(r=>{const l=lotBy(r.lot);return `<tr><td><b>${esc(r.buyer)}</b><div class="sub">${r.btype} · ${r.when}</div></td><td>${l?lotCell(l):r.lot}</td><td class="r num">${fmt(r.qty)} kg</td><td class="r num">${fmt(r.price)} MDL/kg<div class="sub">${mdl(r.qty*r.price)}</div></td><td>${esc(r.pickup)}</td><td>${reqChip(r.status)}</td>
+ <td class="r">${r.status==='nou'?`<div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button class="btn sm pri" data-acc="${r.id}">${ic('check')} Acceptă</button><button class="btn sm" data-counter="${r.id}">Alt preț</button><button class="btn sm bad" data-rej="${r.id}">Refuză</button></div>`:r.status==='acceptat'?`<span class="sub">cod</span> <span class="mono">${r.code}</span>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Nicio cerere deschisă.</td></tr>'}
+ </tbody></table></div></div>`;
+};
+
+VIEWS.ridicari = () => {
+ const due = S.reqs.filter(r=>r.status==='acceptat'), done = S.reqs.filter(r=>r.status==='ridicat');
+ return `<div class="head"><div><h1>Ridicări la poartă</h1><p>Introdu codul de 6 cifre arătat de șofer sau scanează QR-ul de pe telefonul lui.</p></div></div>
+ <div class="pick">
+  <div class="panel"><div class="ph"><h2>Confirmă o ridicare</h2></div><div class="pb" style="display:grid;gap:12px">
+   <label class="f" for="code">Cod de ridicare</label>
+   <div class="codein"><input id="code" class="inp" inputmode="numeric" maxlength="7" placeholder="000 000" autocomplete="off"><button class="btn pri" data-verify>Verifică</button></div>
+   <div id="codeRes" class="help">Codul se verifică pe loc. Cantitatea se scade automat din stoc.</div>
+   <button class="btn" data-scan>${ic('qr')} Scanează QR</button>
+  </div></div>
+  <div class="panel"><div class="ph"><h2>Programate</h2><span class="sub x">${due.length} în așteptare</span></div>
+   ${due.map(r=>`<div class="ordercard"><div><b>${esc(r.buyer)}</b><div class="sub">${esc(lotBy(r.lot)?.prod||'')} · ${fmt(r.qty)} kg · ${esc(r.pickup)}</div></div><div class="r"><div class="sub">cod</div><span class="mono" style="font-size:18px">${r.code}</span></div></div>`).join('')||'<div class="empty">Nicio ridicare programată.</div>'}
+   ${done.length?`<div class="ph" style="border-top:1px solid var(--line)"><h3>Ridicate recent</h3></div>${done.map(r=>`<div class="ordercard"><div><b>${esc(r.buyer)}</b><div class="sub">${esc(lotBy(r.lot)?.prod||'')} · ${fmt(r.qty)} kg</div>${rateBox('f',r,['Punctualitate','Plată','Comunicare'])}</div><div>${reqChip('ridicat')}</div></div>`).join('')}`:''}
+  </div>
+ </div>`;
+};
+
+VIEWS.rapoarte = () => {
+ const sold = S.reqs.filter(r=>r.status==='ridicat');
+ const base = [['Lactate',1840,15620,'cantine'],['Panificație',1620,3240,'furaje'],['Conserve',660,4620,'piață']];
+ sold.forEach(r=>{const l=lotBy(r.lot);const n=catN(l?.cat);const row=base.find(b=>b[0]===n)||(base.push([n,0,0,'']),base[base.length-1]);row[1]+=r.qty;row[2]+=r.qty*r.price});
+ const kg = base.reduce((a,b)=>a+b[1],0), rev = base.reduce((a,b)=>a+b[2],0), mx = Math.max(...base.map(b=>b[1]));
+ return `<div class="head"><div><h1>Decembrie 2026: ${fmt(kg)} kg salvate de la aruncare</h1><p>Raport generat automat din vânzările confirmate la poartă.</p></div><div class="act"><button class="btn" data-print>${ic('receipt')} Export PDF</button></div></div>
+ <div class="kpis">
+  <div class="kpi k-g"><div class="l"><span class="ki">${ic('box')}</span>Kilograme valorificate</div><div class="v num">${fmt(kg)}<small>kg</small></div></div>
+  <div class="kpi k-b"><div class="l"><span class="ki">${ic('chart')}</span>Venit</div><div class="v num">${fmt(rev)}<small>MDL</small></div></div>
+  <div class="kpi k-t"><div class="l"><span class="ki">${ic('check')}</span>CO₂ evitat (estimat)</div><div class="v num">${fmt(Math.round(kg*2.5/1000*10)/10)}<small>t</small></div><div class="c sub">≈ 2,5 kg CO₂e per kg de aliment</div></div>
+  <div class="kpi k-v"><div class="l"><span class="ki">${ic('receipt')}</span>Comenzi finalizate</div><div class="v">${17+sold.length}</div></div>
+ </div>
+ <div class="panel"><div class="ph"><h2>Pe categorii</h2></div><div class="pb"><div class="bars">
+  ${base.map(b=>`<div class="bar" style="grid-template-columns:110px minmax(0,1fr) 150px"><span>${b[0]}</span><div class="t"><span style="width:${b[1]/mx*100}%;background:${CC[(CATS.find(c=>c.n===b[0])||{}).id]||'var(--pri)'}"></span></div><span class="r num">${fmt(b[1])} kg · ${fmt(Math.round(b[2]))} MDL</span></div>`).join('')}
+ </div></div></div>`;
+};
+
+function rateBox(kind,o,crit){
+ if(o.rated) return `<div class="rate"><div><span class="star">★</span> <b>Nota ta: ${fmt(o.rated)}</b> · ${kind==='b'?'fabrica':'cumpărătorul'} te-a evaluat cu <span class="star">★</span> <b>${fmt(o.theirs)}</b></div><div class="sub">Notele devin publice doar după ce evaluează ambele părți.</div></div>`;
+ const id=kind+'|'+o.id;
+ return `<div class="rate"><div class="sub" style="color:var(--ink);font-weight:600">${kind==='b'?'Cum a fost ridicarea?':'Evaluează cumpărătorul'}</div>${crit.map((c,i)=>`<div class="stars"><span class="lb">${c}</span>${[1,2,3,4,5].map(n=>`<button class="${(S.rt[id+'|'+i]||0)>=n?'on':''}" data-star="${id}|${i}|${n}" aria-label="${c} ${n} din 5">★</button>`).join('')}</div>`).join('')}<div><button class="btn sm pri" data-rate="${id}">Trimite nota</button></div></div>`;
+}
+
+VIEWS.calendar = () => {
+ const d=S.calday, hours=[8,9,10,11,12,13,14,15,16,17];
+ let used=0,total=0;
+ const cell=(h,r)=>{ total++; const o=occ(d,h,r);
+  if(o) used++;
+  if(o&&o.type==='req'){const x=o.x,l=lotBy(x.lot);return `<div class="slot${x.status==='acceptat'?'':' pend'}" style="--cc:${CC[l?.cat]||'#888'}"><b>${esc(x.buyer)}</b>${fmt(x.qty)} kg · ${esc(l?.prod||'')}<div class="sub">${x.status==='acceptat'?'confirmat · cod '+x.code:'de confirmat în Cereri'}</div></div>`}
+  if(o&&o.type==='sub'){const x=o.x;return `<div class="slot" style="--cc:${CC[x.cat]}"><b>${ic('repeat')} ${esc(x.buyer)}</b>${fmt(x.qty)} kg · ${esc(x.prod)}<div class="sub">comandă recurentă · ${daysTxt(x.days)}</div></div>`}
+  if(o&&o.type==='block') return `<div class="blk"><span><b>${esc(o.t)}</b><br>blocat intern</span>${isPast(d,h)?'':`<button data-unblock="${o.k}" aria-label="Deblochează">${ic('x')}</button>`}</div>`;
+  if(isPast(d,h)) return '<span class="past">—</span>';
+  return `<button class="freeb" data-block="${d}-${h}-${r}">Liber · blochează</button>`;
+ };
+ const rows=hours.map(h=>`<tr class="${d===0&&h===12?'now-row':''}"><td><b class="num">${pad(h)}:00</b>${d===0&&h===12?'<div class="sub">acum</div>':''}</td><td>${cell(h,1)}</td><td>${cell(h,2)}</td></tr>`).join('');
+ return `<div class="head"><div><h1>Calendar rampă</h1><p>Fiecare ridicare primește un interval și o rampă. Cumpărătorii aleg doar din intervalele libere.</p></div>
+ <div class="act"><div class="seg"><button class="${d===0?'on':''}" data-calday="0">Azi · mi 2 dec</button><button class="${d===1?'on':''}" data-calday="1">Mâine · j 3 dec</button></div></div></div>
+ <div class="kpis"><div class="kpi k-t"><div class="l"><span class="ki">${ic('calendar')}</span>Ocupare ${d?'mâine':'azi'}</div><div class="v">${Math.round(used/total*100)}<small>%</small></div><div class="c sub">${used} din ${total} intervale</div></div>
+ <div class="kpi k-g"><div class="l"><span class="ki">${ic('truck')}</span>Ridicări confirmate</div><div class="v">${S.reqs.filter(x=>x.status==='acceptat'&&x.slot&&x.slot.d===d).length + S.subs.filter(x=>x.status==='activ'&&x.days.includes(DAYW[d])).length}</div></div>
+ <div class="kpi k-o"><div class="l"><span class="ki">${ic('inbox')}</span>De confirmat</div><div class="v">${S.reqs.filter(x=>x.status==='nou'&&x.slot&&x.slot.d===d).length}</div></div></div>
+ <div class="panel"><div class="scroll"><table class="cal"><thead><tr><th>Ora</th><th>Rampa 1 · frig</th><th>Rampa 2 · uscat</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+ <div class="legend" style="margin-top:12px"><span><i style="background:var(--pri)"></i>Confirmat</span><span><i style="background:repeating-linear-gradient(135deg,#9ab 0 3px,#fff 3px 6px)"></i>De confirmat</span><span><i style="background:repeating-linear-gradient(45deg,#ccc 0 3px,#fff 3px 6px)"></i>Blocat intern</span><span>Culoarea = categoria produsului</span></div>`;
+};
+
+VIEWS.recurente = () => {
+ const mine=S.subs.filter(x=>x.buyer===ME), f=S.sd;
+ return `<div class="head"><div><h1>Comenzi recurente</h1><p>Pentru ce îți trebuie regulat. Fabrica acceptă o singură dată, apoi ridicările se programează singure.</p></div></div>
+ <div class="grid2">
+ <div class="panel"><div class="ph"><h2>Comenzile tale recurente</h2></div>
+  ${mine.map(x=>`<div class="rowc"><span class="cq" style="--cc:${CC[x.cat]}">${ic('repeat')}</span><div class="grow"><b>${esc(x.prod)}</b><div class="sub">${esc(FABS[x.fab].n)} · ${fmt(x.qty)} kg · ${daysTxt(x.days)} la ${pad(x.h)}:00</div>
+  <div class="sub">${x.status==='activ'?`Următoarea ridicare: <b style="color:var(--ink)">mâine, ${pad(x.h)}:00${x.r?' · Rampa '+x.r:''}</b> · max ${fmt(x.max)} MDL/kg`:x.status==='nou'?'Fabrica analizează cererea.':x.status==='pauza'?'Pe pauză. Nu se programează ridicări.':'Fabrica a refuzat cererea.'}</div></div>
+  ${x.status==='nou'?reqChip('asteapta'):x.status==='refuzat'?reqChip('refuzat'):`<button class="sw ${x.status==='activ'?'on':''}" data-spause="${x.id}" aria-label="Activă / pauză"></button>`}</div>`).join('')||'<div class="empty">Nu ai comenzi recurente.</div>'}
+  <div class="pb sub" style="border-top:1px solid var(--line)">Luna aceasta prin comenzi recurente: <b style="color:var(--ink)">22 ridicări · 1.100 kg · 4.950 MDL</b></div>
+ </div>
+ <div class="panel"><div class="ph"><h2>Comandă recurentă nouă</h2></div><div class="pb" style="display:grid;gap:14px">
+  <div><label class="f" for="sd-fab">Furnizor</label><select id="sd-fab" class="inp" data-sd="fab">${Object.entries(FABS).map(([k,v])=>`<option value="${k}" ${f.fab===k?'selected':''}>${esc(v.n)} · ${v.km} km</option>`).join('')}</select></div>
+  <div><label class="f" for="sd-prod">Produs</label><input id="sd-prod" class="inp" data-sd="prod" value="${esc(f.prod)}"></div>
+  <div class="fg"><div><label class="f" for="sd-cat">Categorie</label><select id="sd-cat" class="inp" data-sd="cat">${CATS.map(c=>`<option value="${c.id}" ${f.cat===c.id?'selected':''}>${c.n}</option>`).join('')}</select></div>
+  <div><label class="f" for="sd-qty">Cantitate (kg)</label><input id="sd-qty" class="inp" type="number" min="1" data-sd="qty" value="${f.qty}"></div></div>
+  <div><span class="f" style="display:block;font-size:13.5px;font-weight:600;margin-bottom:6px">Zile de ridicare</span><div class="daypick">${DAYN.map((n,i)=>`<button class="${f.days.includes(i+1)?'on':''}" data-dayt="${i+1}">${n}</button>`).join('')}</div></div>
+  <div class="fg"><div><label class="f" for="sd-h">Ora</label><select id="sd-h" class="inp" data-sd="h">${[8,9,10,11,13,14,15,16].map(h=>`<option value="${h}" ${f.h===h?'selected':''}>${pad(h)}:00</option>`).join('')}</select></div>
+  <div><label class="f" for="sd-max">Preț maxim (MDL/kg)</label><input id="sd-max" class="inp" type="number" step="0.5" data-sd="max" value="${f.max}"></div></div>
+  <div class="help">Dacă într-o zi fabrica nu are surplus, primești notificare și ridicarea se anulează automat.</div>
+  <div><button class="btn pri" data-subsend>${ic('repeat')} Trimite cererea</button></div>
+ </div></div></div>`;
+};
+
+const alertMatches = a => S.lots.concat(S.others).filter(l=>l.status==='activ'&&l.left>0&&l.route!=='furaje'&&l.cat===a.cat&&l.price<=a.max&&fabOf(l).km<=a.km);
+VIEWS.alerte = () => `<div class="head"><div><h1>Alerte</h1><p>Spune-ne ce cauți. Te anunțăm imediat ce o fabrică publică un lot potrivit.</p></div></div>
+ <div class="grid2"><div class="panel"><div class="ph"><h2>Alertele tale</h2></div>
+ ${S.alerts.map(a=>{const m=alertMatches(a);return `<div class="rowc"><span class="cq" style="--cc:${CC[a.cat]}">${CI[a.cat]}</span><div class="grow"><b>${catN(a.cat)} sub ${fmt(a.max)} MDL/kg</b><div class="sub">până la ${a.km} km · ${a.on?'activă':'oprită'}</div></div>
+ <button class="btn sm" data-aview="${a.cat}" ${m.length?'':'disabled'}>${m.length} ${m.length===1?'ofertă':'oferte'} acum</button><button class="sw ${a.on?'on':''}" data-atog="${a.id}" aria-label="Pornește sau oprește alerta"></button><button class="btn sm ghost" data-adel="${a.id}" aria-label="Șterge alerta">${ic('trash')}</button></div>`}).join('')||'<div class="empty">Nicio alertă. Adaugă una în dreapta.</div>'}</div>
+ <div class="panel"><div class="ph"><h2>Alertă nouă</h2></div><div class="pb" style="display:grid;gap:14px">
+  <div><label class="f" for="al-cat">Categorie</label><select id="al-cat" class="inp">${CATS.map(c=>`<option value="${c.id}">${c.n}</option>`).join('')}</select></div>
+  <div class="fg"><div><label class="f" for="al-max">Preț maxim (MDL/kg)</label><input id="al-max" class="inp" type="number" step="0.5" value="10"></div>
+  <div><label class="f" for="al-km">Distanță maximă</label><select id="al-km" class="inp">${[5,10,20,40].map(k=>`<option value="${k}" ${k===20?'selected':''}>${k} km</option>`).join('')}</select></div></div>
+  <div><span class="f" style="display:block;font-size:13.5px;font-weight:600;margin-bottom:6px">Cum te anunțăm</span>
+  ${['În aplicație','E-mail · cantina.liceu3@example.md','SMS · 0231 55 555'].map((t,i)=>`<label style="display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer"><input type="checkbox" ${i<2?'checked':''} style="width:18px;height:18px">${t}</label>`).join('')}</div>
+  <div><button class="btn pri" data-addalert>${ic('bell')} Salvează alerta</button></div></div></div></div>`;
+
+function mapView(all){
+ const nar=window.innerWidth<600, W=nar?380:600,H=nar?400:380,cx=W/2,cy=H/2+6,R=km=>Math.sqrt(km/40)*(nar?165:168), fs=nar?15:13;
+ const rings=[5,10,20,40].map(k=>`<circle cx="${cx}" cy="${cy}" r="${R(k)}" fill="none" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${cx+4}" y="${cy-R(k)-4}" font-size="12" fill="var(--mut)">${k} km</text>`).join('');
+ const pins=Object.entries(FABS).map(([k,f])=>{const n=all.filter(l=>(l.fab||'nord')===k).length;const a=f.a*Math.PI/180,x=cx+Math.cos(a)*R(f.km),y=cy+Math.sin(a)*R(f.km);const right=(x>cx&&x<W-140)||x<140,lx=right?x+18:x-18,anc=right?'start':'end';
+  return `<g class="pin" data-pin="${k}"><line x1="${x}" y1="${y}" x2="${x}" y2="${y-4}" stroke="var(--ink)"/><rect x="${x-14}" y="${y-30}" width="28" height="24" rx="2" fill="${n?'var(--pri)':'var(--mut)'}"/><text x="${x}" y="${y-13}" font-size="13" font-weight="700" fill="#fff" text-anchor="middle" style="stroke:none">${n}</text><circle cx="${x}" cy="${y}" r="3.5" fill="var(--ink)"/><text x="${lx}" y="${y-18}" font-size="${fs}" font-weight="600" fill="var(--ink)" text-anchor="${anc}">${esc(nar?f.s:f.n)}</text><text x="${lx}" y="${y-2}" font-size="${fs-1}" fill="var(--mut)" text-anchor="${anc}">${f.km} km · ★ ${fmt(f.r)}</text></g>`}).join('');
+ return `<div class="mapw"><div class="panel"><svg class="mapsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Schemă cu fabricile după distanță">${rings}<rect x="${cx-9}" y="${cy-9}" width="18" height="18" fill="#ffc83d" stroke="#1e2329" stroke-width="2"/><text x="${cx-14}" y="${cy+5}" font-size="${fs}" font-weight="700" fill="var(--ink)" text-anchor="end">Cantina ta</text>${pins}</svg><div class="pb sub" style="border-top:1px solid var(--line)">Schemă după distanță și direcție față de cantină. Apasă pe o fabrică pentru ofertele ei.</div></div>
+ <div class="panel"><div class="ph"><h2>Fabrici din apropiere</h2></div>${Object.entries(FABS).sort((a,b)=>a[1].km-b[1].km).map(([k,f])=>{const n=all.filter(l=>(l.fab||'nord')===k).length;return `<button class="fabrow" data-pin="${k}"><span class="cq" style="--cc:var(--pri)">${n}</span><span><b>${esc(f.n)}</b><div class="sub">★ ${fmt(f.r)} din ${f.nr} evaluări</div></span><span class="km"><b>${f.km} km</b><div class="sub">${n} ${n===1?'ofertă':'oferte'}</div></span></button>`}).join('')}</div></div>`;
+}
+
+/* buyer */
+VIEWS.oferte = () => {
+ const all = S.lots.concat(S.others).filter(l=>l.status==='activ'&&l.left>0&&(l.route==='rapid'||l.route==='piata'));
+ const vis = all.filter(l=>(S.ocat==='toate'||l.cat===S.ocat)&&(!S.ofab||(l.fab||'nord')===S.ofab));
+ vis.sort((a,b)=>a.exp-b.exp);
+ return `<div class="head"><div><h1>Oferte disponibile</h1><p>${all.length} loturi de la ${Object.keys(FABS).length} fabrici din zonă. Cele care expiră mai repede sunt primele.</p></div>
+ <div class="act"><div class="seg"><button class="${S.omode==='lista'?'on':''}" data-omode="lista">${ic('list')} Listă</button><button class="${S.omode==='harta'?'on':''}" data-omode="harta">${ic('map')} Hartă</button></div></div></div>
+ ${S.omode==='harta'?mapView(all):`<div class="filters"><div class="seg"><button class="${S.ocat==='toate'?'on':''}" data-ocat="toate">Toate</button>${CATS.map(c=>`<button class="${S.ocat===c.id?'on':''}" data-ocat="${c.id}">${c.n}</button>`).join('')}</div>${S.ofab?`<button class="btn sm" data-ofabclr>${esc(FABS[S.ofab].n)} ${ic('x')}</button>`:''}</div>
+ <div class="offers">${vis.map(l=>`<button class="offer" data-offer="${l.id}" style="--cc:${CC[l.cat]}"><div class="ot"><span class="chip ${ROUTES[l.route].chip}">${ROUTES[l.route].n}</span>${l.fresh?'<span class="chip c-ok">Nou</span>':''}${left(l.exp)}</div>
+ <div class="ob">${catTag(l.cat)}<b>${esc(l.prod)}</b><span class="sub">${esc(fabOf(l).n)} · ${fabOf(l).km} km · <span class="star">★</span> ${fmt(fabOf(l).r)}</span><div><span class="price num">${fmt(l.price)} MDL</span><span class="sub"> / kg</span>${l.orig?`<span class="old num">${fmt(l.orig)}</span>`:''}</div></div>
+ <div class="of"><span class="num">${fmt(l.left)} kg disponibile</span><span>${esc(l.temp)}</span></div></button>`).join('')||'<div class="empty">Nicio ofertă în această categorie.</div>'}</div>`}`;
+};
+VIEWS.comenzi = () => {
+ const list = S.myReqs;
+ return `<div class="head"><div><h1>Comenzile mele</h1><p>Arată codul sau QR-ul la poarta fabricii când ridici marfa.</p></div><div class="act"><button class="btn pri" data-go="oferte">${ic('store')} Vezi oferte</button></div></div>
+ <div class="panel">${list.map(r=>{const l=lotBy(r.lot);const name=r.lotName||l?.prod||'';return `<div class="ordercard"><div style="display:grid;gap:6px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${esc(name)}</b>${reqChip(r.status)}</div>
+ <div class="sub">${esc(FABS[r.fab||'nord'].n)}</div><div class="sub"><span class="mono">${r.id}</span> · ${fmt(r.qty)} kg × ${fmt(r.price)} MDL = <b>${mdl(r.qty*r.price)}</b> · ridicare ${esc(r.pickup)}</div>
+ ${r.status==='ridicat'?rateBox('b',r,['Calitatea produsului','Punctualitate la poartă','Comunicare']):''}
+ ${r.status==='asteapta'?'<div class="sub">Fabrica a primit cererea. De obicei răspunde în sub o oră.</div>':''}
+ ${r.status==='contra'?`<div class="hint" style="margin:6px 0 0;background:var(--bluebg)">${ic('info')}<div>Fabrica propune <b>${fmt(r.counter)} MDL/kg</b> în loc de ${fmt(r.price)}.</div></div><div style="display:flex;gap:8px"><button class="btn sm pri" data-cacc="${r.id}">Accept prețul</button><button class="btn sm bad" data-crej="${r.id}">Renunț</button></div>`:''}
+ ${r.status==='acceptat'?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button class="btn sm" data-proforma="${r.id}">${ic('receipt')} Factură proformă</button></div>`:''}
+ </div>${r.status==='acceptat'?`<div style="display:grid;justify-items:center;gap:6px">${qr(r.code)}<span class="code">${r.code}</span></div>`:''}</div>`}).join('')}</div>`;
+};
+
+function qr(code){
+ let s = parseInt(code.replace(/\D/g,''))||7, cells='';
+ const n=21, box=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#0f1b18"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#0f1b18"/>`;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){ if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12)) continue; s=s*16807%2147483647; if(s%2) cells+=`<rect x="${x}" y="${y}" width="1" height="1"/>`; }
+ return `<svg class="qr" viewBox="0 0 21 21" shape-rendering="crispEdges" role="img" aria-label="Cod QR ${code}"><g fill="#0f1b18">${cells}</g>${box(0,0)}${box(14,0)}${box(0,14)}</svg>`;
+}
+
+/* ---------- overlays ---------- */
+const layer = document.getElementById('layer');
+function close(){layer.innerHTML=''}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const el=document.createElement('div');el.className='toast';el.innerHTML=ic('check')+'<span></span>';el.lastChild.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),3200)}
+function lotDrawer(id,buyer){
+ const l = lotBy(id); if(!l) return;
+ const r = ROUTES[l.route];
+ layer.innerHTML = `<div class="scrim" data-close><aside class="drawer" role="dialog" aria-label="Detalii lot">
+ <div class="dh"><div><h2>${esc(l.prod)}</h2><div class="sub mono">${l.id}</div></div><button class="btn ghost sm" data-close aria-label="Închide">${ic('x')}</button></div>
+ <div class="db">
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${statusChip(l.status)}<span class="chip ${r.chip}">${r.n}</span></div>
+  <dl class="summary"><dt>Producător</dt><dd>${esc(fabOf(l).n)} <span class="sub">· <span class="star">★</span> ${fmt(fabOf(l).r)} (${fabOf(l).nr})</span></dd>${l.photo?`<dt>Poză</dt><dd><div style="width:150px;height:110px;border-radius:3px;overflow:hidden">${l.photo==='sample'?PHOTO:`<img src="${l.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`}</div></dd>`:''}<dt>Categorie</dt><dd>${catN(l.cat)}</dd><dt>Disponibil</dt><dd class="num">${fmt(l.left)} din ${fmt(l.qty)} kg</dd><dt>Preț</dt><dd class="num">${fmt(l.price)} MDL / kg${l.orig?` <span class="sub">(obișnuit ${fmt(l.orig)})</span>`:''}</dd><dt>Expiră în</dt><dd>${left(l.exp)}</dd><dt>Păstrare</dt><dd>${esc(l.temp)}</dd><dt>Canal</dt><dd>${r.d}</dd><dt>Documente</dt><dd>Certificat ANSA · verificat</dd><dt>Ridicare</dt><dd>${esc(fabOf(l).adr)}</dd></dl>
+  ${!buyer&&l.log?`<div><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><h3>Jurnal de trasabilitate</h3><button class="btn sm" style="margin-left:auto" data-dossier="${l.id}">${ic('file')} Dosar pentru control</button></div><ul class="tl">${l.log.map(e=>`<li style="--cc:${CC[l.cat]}"><span class="w">${esc(e.w)}</span><span class="dot"></span><span>${esc(e.t)}</span></li>`).join('')}</ul></div>`:''}
+  ${buyer?`<div class="fg"><div><label class="f" for="rq">Cantitate (kg)</label><input id="rq" class="inp" type="number" min="1" max="${l.left}" value="${Math.min(60,l.left)}"></div><div><label class="f" for="rp">Ridicare</label><select id="rp" class="inp">${(l.fab?[{d:0,h:15,r:0},{d:0,h:16,r:0},{d:1,h:9,r:0}]:freeSlots().slice(0,10)).map(sl=>`<option value="${sl.d}-${sl.h}-${sl.r}">${sl.r?slotLabel(sl):(sl.d?'mâine':'azi')+', '+pad(sl.h)+':00–'+pad(sl.h+1)+':00'}</option>`).join('')}</select></div><div class="full help">${l.fab?'':'Vezi doar intervalele libere din calendarul rampelor fabricii.'}</div><div class="full help" id="rtot">Total: ${mdl(Math.min(60,l.left)*l.price)} · plata la ridicare sau prin transfer</div></div>`:''}
+ </div>
+ <div class="df"><button class="btn" data-close>Închide</button>${buyer?`<button class="btn pri" data-reserve="${l.id}">${ic('check')} Rezervă</button>`:''}</div></aside></div>`;
+ const rq = document.getElementById('rq');
+ if(rq) rq.addEventListener('input',()=>{document.getElementById('rtot').textContent='Total: '+mdl((+rq.value||0)*l.price)+' · plata la ridicare sau prin transfer'});
+}
+function counterModal(id){
+ const r = S.reqs.find(x=>x.id===id); const l=lotBy(r.lot);
+ layer.innerHTML = `<div class="scrim center" data-close><div class="modal" role="dialog" aria-label="Contraofertă"><div class="pb" style="display:grid;gap:12px">
+ <h2>Propune alt preț</h2><div class="sub">${esc(r.buyer)} oferă ${fmt(r.price)} MDL/kg pentru ${fmt(r.qty)} kg. Prețul tău de listă: ${fmt(l.price)} MDL/kg.</div>
+ <label class="f" for="cp">Prețul tău (MDL / kg)</label><input id="cp" class="inp" type="number" step="0.1" value="${l.price}"></div>
+ <div class="wfoot"><button class="btn" data-close>Anulează</button><button class="btn pri" data-sendcounter="${id}">Trimite</button></div></div></div>`;
+}
+function infoModal(title,html){
+ layer.innerHTML = `<div class="scrim center" data-close><div class="modal" role="dialog" aria-label="${esc(title)}"><div class="pb" style="display:grid;gap:12px"><h2>${esc(title)}</h2>${html}</div><div class="wfoot"><button class="btn pri" data-close>Am înțeles</button></div></div></div>`;
+}
+
+/* ---------- actions ---------- */
+const code6 = () => { const n = String(100000+Math.floor(Math.random()*899999)); return n.slice(0,3)+' '+n.slice(3); };
+function advance(i){ if(S.step===i) S.step=i+1; }
+function publish(){
+ const d=S.draft; const n=S.lots.filter(l=>l.id.startsWith('L-1202')).length+8;
+ const id='L-1202-'+String(n).padStart(2,'0');
+ const lot={id,prod:d.prod||'Produs fără nume',cat:d.cat,qty:+d.qty||1,left:+d.qty||1,price:+d.price||0,orig:+d.orig||0,exp:new Date(DEMO_NOW.getTime()+(+d.hours||1)*3600e3),temp:d.temp,route:autoRoute(d),status:'activ',fresh:true,photo:d.photo};
+ lot.log=[{w:'02 dec 12:10',t:'Lot înregistrat de Natalia Rusu, manager producție'+(d.ai==='done'?' · date completate din poză (AI), verificate manual':'')}].concat(d.photo?[{w:'02 dec 12:10',t:'Poză atașată la lot'}]:[],[{w:'02 dec 12:10',t:'Certificat ANSA atașat · nr. 4521/2026'},{w:'02 dec 12:10',t:'Temperatură la depozitare: '+(d.temp==='ambient'?'ambient':d.temp)},{w:'02 dec 12:10',t:'Publicat pe canalul '+ROUTES[lot.route].n}]);
+ S.lots.unshift(lot);
+ const hits=S.alerts.filter(a=>a.on&&a.cat===lot.cat&&lot.price<=a.max&&FABS.nord.km<=a.km);
+ hits.forEach(a=>bn(`Alertă ${catN(a.cat)}: ${lot.prod} la ${fmt(lot.price)} MDL/kg, la ${FABS.nord.km} km.`));
+ S.draft=null; advance(0); S.lastLot=id;
+ S.view='loturi'; S.filt='activ'; render(); toast(`Lotul ${id} a fost publicat.${hits.length?' Cumpărătorii cu alerte potrivite au fost anunțați.':' Cantinele îl văd chiar acum.'}`);
+}
+function reserve(id){
+ const l=lotBy(id); const q=Math.max(1,Math.min(l.left,+document.getElementById('rq').value||1));
+ const [sd,sh,sr]=document.getElementById('rp').value.split('-').map(Number); const slot={d:sd,h:sh,r:sr};
+ const p = sr ? slotLabel(slot) : `${sd?'mâine':'azi'}, ${pad(sh)}:00–${pad(sh+1)}:00`;
+ const rid='C-'+(4472+S.myReqs.length);
+ if(l.fab){
+  const m={id:rid,lot:id,fab:l.fab,qty:q,price:l.price,status:'asteapta',pickup:p};
+  S.myReqs.unshift(m); close(); S.view='comenzi'; render(); toast('Cererea a fost trimisă către '+FABS[l.fab].n+'.');
+  setTimeout(()=>{ m.status='acceptat'; m.code=code6(); l.left=Math.max(0,l.left-q); bn(`${FABS[l.fab].n} a acceptat comanda ${rid}. Cod de ridicare: ${m.code}.`); if(S.role==='cumparator') render(); },2500);
+  return;
+ }
+ const req={id:rid,lot:id,buyer:ME,btype:'cantină',qty:q,price:l.price,status:'nou',when:'azi, 12:10',pickup:p,slot};
+ S.reqs.unshift(req); S.myReqs.unshift({id:rid,lot:id,qty:q,price:l.price,status:'asteapta',pickup:p});
+ S.notifs.unshift({t:`Cerere nouă de la ${ME} (${fmt(q)} kg), ${p}.`,w:'12:10'});
+ logE(id,`Cerere: ${ME}, ${fmt(q)} kg · ${p}`);
+ if(id===S.lastLot || S.step===1) advance(1);
+ close(); S.view='comenzi'; render(); toast('Cererea a fost trimisă fabricii.');
+}
+function syncMine(r){const m=S.myReqs.find(x=>x.id===r.id); if(m){m.status=r.status==='nou'?'asteapta':r.status; m.code=r.code; m.counter=r.counter; m.price=r.price}}
+function findRateObj(kind,id){ return kind==='b' ? S.myReqs.find(x=>x.id===id) : S.reqs.find(x=>x.id===id); }
+function accept(id){
+ const r=S.reqs.find(x=>x.id===id); const l=lotBy(r.lot);
+ r.status='acceptat'; r.code=code6(); l.left=Math.max(0,l.left-r.qty); if(!l.left) l.status='vandut';
+ logE(r.lot,`Cerere acceptată: ${r.buyer} · cod ${r.code} · ${r.pickup}`); if(r.buyer===ME) bn(`Fabrica a acceptat comanda ${r.id}. Cod de ridicare: ${r.code}.`);
+ syncMine(r); if(S.myReqs.some(m=>m.id===id)) advance(2);
+ render(); toast(`Cerere acceptată. Cod de ridicare: ${r.code}`);
+}
+function verify(){
+ const v=(document.getElementById('code').value||'').replace(/\D/g,''); const res=document.getElementById('codeRes');
+ const r=S.reqs.find(x=>x.status==='acceptat'&&x.code.replace(/\D/g,'')===v);
+ if(!r){res.innerHTML=`<span style="color:var(--coral);font-weight:600">Cod necunoscut sau deja folosit.</span> Verifică cifrele și încearcă din nou.`;return}
+ r.status='ridicat'; logE(r.lot,`Ridicat la poartă · ${fmt(r.qty)} kg · ${r.buyer} · cod ${r.code} verificat de operator`); syncMine(r); if(S.myReqs.some(m=>m.id===r.id)) advance(3);
+ render(); toast(`Ridicare confirmată: ${r.buyer}, ${fmt(r.qty)} kg.`);
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-role],[data-view],[data-go],[data-step],[data-reset],[data-bell],[data-lot],[data-filt],[data-cat],[data-wiz],[data-publish],[data-acc],[data-rej],[data-counter],[data-sendcounter],[data-verify],[data-scan],[data-offer],[data-ocat],[data-reserve],[data-cacc],[data-crej],[data-proforma],[data-print],[data-calday],[data-block],[data-unblock],[data-sample],[data-dossier],[data-omode],[data-pin],[data-ofabclr],[data-addalert],[data-atog],[data-adel],[data-aview],[data-star],[data-rate],[data-dayt],[data-subsend],[data-sacc],[data-srej],[data-spause],[data-close]');
+ if(!t) { if(S.notifOpen){S.notifOpen=false;render()} return; }
+ const ds=t.dataset;
+ if('close' in ds){ if(t.classList.contains('scrim')&&e.target!==t) return; close(); return; }
+ if(ds.role){ go(ds.role, NAV[ds.role][0][0]); return; }
+ if(ds.view||ds.go){ S.view=ds.view||ds.go; S.notifOpen=false; render(); document.querySelector('.view').scrollTo(0,0); return; }
+ if(ds.step){ const s=STEPS[+ds.step]; go(s.role,s.view); return; }
+ if('reset' in ds){ seed(); render(); toast('Demo-ul a fost repornit.'); return; }
+ if('bell' in ds){ S.notifOpen=!S.notifOpen; render(); return; }
+ if(ds.lot){ lotDrawer(ds.lot,false); return; }
+ if(ds.offer){ lotDrawer(ds.offer,true); return; }
+ if(ds.filt){ S.filt=ds.filt; render(); return; }
+ if(ds.ocat){ S.ocat=ds.ocat; render(); return; }
+ if(ds.cat){ S.draft.cat=ds.cat; render(); return; }
+ if(ds.wiz){ const d=S.draft; if(+ds.wiz>0&&d.s===0&&(!String(d.prod).trim()||!(+d.qty>0))){toast('Completează denumirea și cantitatea.');return} d.s=Math.max(0,Math.min(3,d.s+ +ds.wiz)); render(); return; }
+ if('publish' in ds){ publish(); return; }
+ if(ds.acc){ accept(ds.acc); return; }
+ if(ds.rej){ const r=S.reqs.find(x=>x.id===ds.rej); r.status='refuzat'; logE(r.lot,'Cerere refuzată: '+r.buyer); syncMine(r); render(); toast('Cererea a fost refuzată. Cumpărătorul a fost anunțat.'); return; }
+ if(ds.counter){ counterModal(ds.counter); return; }
+ if(ds.sendcounter){ const r=S.reqs.find(x=>x.id===ds.sendcounter); r.counter=+document.getElementById('cp').value||r.price; r.status='contra'; logE(r.lot,`Contraofertă către ${r.buyer}: ${fmt(r.counter)} MDL/kg`); syncMine(r); close(); render(); toast('Contraoferta a fost trimisă.'); return; }
+ if('verify' in ds){ verify(); return; }
+ if('scan' in ds){ const r=S.reqs.find(x=>x.status==='acceptat'); if(r){document.getElementById('code').value=r.code; document.getElementById('codeRes').textContent='Cod citit de pe QR: '+r.code+'. Apasă „Verifică”.';} else toast('Nicio ridicare programată de scanat.'); return; }
+ if(ds.reserve){ reserve(ds.reserve); return; }
+ if(ds.cacc){ const r=S.reqs.find(x=>x.id===ds.cacc); r.price=r.counter; accept(r.id); return; }
+ if(ds.crej){ const r=S.reqs.find(x=>x.id===ds.crej); r.status='refuzat'; syncMine(r); render(); return; }
+ if(ds.proforma){ const m=S.myReqs.find(x=>x.id===ds.proforma); const l=lotBy(m.lot)||{prod:m.lotName||''}; infoModal('Factură proformă '+m.id.replace('C','PF'),`<dl class="summary"><dt>Furnizor</dt><dd>${esc(FABS[m.fab||'nord'].n)}</dd><dt>Cumpărător</dt><dd>${ME}</dd><dt>Produs</dt><dd>${esc(l.prod)}</dd><dt>Cantitate</dt><dd class="num">${fmt(m.qty)} kg × ${fmt(m.price)} MDL</dd><dt>Total fără TVA</dt><dd class="num">${mdl(m.qty*m.price/1.08)}</dd><dt>TVA 8%</dt><dd class="num">${mdl(m.qty*m.price-m.qty*m.price/1.08)}</dd><dt>Total</dt><dd class="num">${mdl(m.qty*m.price)}</dd></dl><div class="help">În versiunea reală se descarcă PDF și se trimite în e-Factura.</div>`); return; }
+ if(ds.calday){ S.calday=+ds.calday; render(); return; }
+ if(ds.block){ S.blocked[ds.block]='Rezervat intern'; render(); toast('Interval blocat. Cumpărătorii nu îl mai pot alege.'); return; }
+ if(ds.unblock){ delete S.blocked[ds.unblock]; render(); toast('Interval eliberat.'); return; }
+ if('sample' in ds){ S.draft.photo='sample'; runAI(); return; }
+ if(ds.dossier){ const l=lotBy(ds.dossier); const out=S.reqs.filter(r=>r.lot===l.id&&(r.status==='acceptat'||r.status==='ridicat'));
+  infoModal('Dosar lot '+l.id,`<dl class="summary"><dt>Produs</dt><dd>${esc(l.prod)}</dd><dt>Cantitate</dt><dd class="num">${fmt(l.qty)} kg</dd><dt>Certificat</dt><dd>ANSA nr. 4418/2026 · valabil</dd><dt>Temperaturi</dt><dd>${l.temp==='ambient'?'ambient, 18–20 °C':'+4,1 °C (06:00) · +4,3 °C (12:00)'}</dd><dt>Destinatari</dt><dd>${out.length?out.map(r=>esc(r.buyer)+' · '+fmt(r.qty)+' kg').join('<br>'):'încă niciunul'}</dd><dt>Evenimente</dt><dd>${l.log.length} înregistrate</dd></dl><div class="help">În versiunea reală se descarcă PDF semnat, gata de arătat inspectorului ANSA.</div>`); return; }
+ if(ds.omode){ S.omode=ds.omode; render(); return; }
+ if(ds.pin){ S.ofab=ds.pin; S.omode='lista'; S.ocat='toate'; render(); return; }
+ if('ofabclr' in ds){ S.ofab=''; render(); return; }
+ if('addalert' in ds){ const a={id:Date.now(),cat:document.getElementById('al-cat').value,max:+document.getElementById('al-max').value||10,km:+document.getElementById('al-km').value,on:true}; S.alerts.unshift(a); render(); const n=alertMatches(a).length; toast(n?`Alertă salvată. ${n} ${n===1?'ofertă se potrivește':'oferte se potrivesc'} deja.`:'Alertă salvată. Te anunțăm când apare ceva potrivit.'); return; }
+ if(ds.atog){ const a=S.alerts.find(x=>x.id==ds.atog); a.on=!a.on; render(); return; }
+ if(ds.adel){ S.alerts=S.alerts.filter(x=>x.id!=ds.adel); render(); toast('Alerta a fost ștearsă.'); return; }
+ if(ds.aview){ S.ocat=ds.aview; S.ofab=''; S.omode='lista'; S.view='oferte'; render(); return; }
+ if(ds.star){ const [k,id,c,n]=ds.star.split('|'); S.rt[k+'|'+id+'|'+c]=+n; render(); return; }
+ if(ds.rate){ const [k,id]=ds.rate.split('|'); const v=[0,1,2].map(i=>S.rt[k+'|'+id+'|'+i]||0); if(v.some(x=>!x)){toast('Dă o notă la toate cele trei criterii.');return}
+  const o=findRateObj(k,id); o.rated=Math.round(v.reduce((a,b)=>a+b,0)/3*10)/10; o.theirs=k==='b'?5:4.7; render(); toast('Mulțumim! Nota a fost trimisă.'); return; }
+ if(ds.dayt){ const d=+ds.dayt, a=S.sd.days; S.sd.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d).sort(); render(); return; }
+ if('subsend' in ds){ const f=S.sd; if(!f.days.length||!String(f.prod).trim()){toast('Alege cel puțin o zi și scrie produsul.');return}
+  const x={id:'R-'+(16+S.subs.length),fab:f.fab,buyer:ME,prod:f.prod,cat:f.cat,qty:+f.qty||1,days:f.days.slice(),h:+f.h,r:f.cat==='lactate'||f.cat==='carne'?1:2,max:+f.max||0,status:'nou',since:''};
+  S.subs.unshift(x); if(x.fab==='nord') S.notifs.unshift({t:`Cerere recurentă nouă de la ${ME}: ${fmt(x.qty)} kg ${x.prod}, ${daysTxt(x.days)}.`,w:'12:10'});
+  render(); toast('Cererea recurentă a fost trimisă către '+FABS[x.fab].n+'.');
+  if(x.fab!=='nord') setTimeout(()=>{x.status='activ';x.since='azi';bn(`${FABS[x.fab].n} a acceptat comanda recurentă ${x.id}.`); if(S.role==='cumparator') render();},2500);
+  return; }
+ if(ds.sacc){ const x=S.subs.find(y=>y.id===ds.sacc); x.status='activ'; x.since='azi'; if(x.buyer===ME) bn(`Fabrica a acceptat comanda recurentă ${x.id}: ${daysTxt(x.days)} la ${pad(x.h)}:00, Rampa ${x.r}.`); render(); toast(`Comanda recurentă acceptată. Apare în Calendar rampă: ${daysTxt(x.days)}, ${pad(x.h)}:00, Rampa ${x.r}.`); return; }
+ if(ds.srej){ const x=S.subs.find(y=>y.id===ds.srej); x.status='refuzat'; if(x.buyer===ME) bn(`Fabrica a refuzat comanda recurentă ${x.id}.`); render(); toast('Cererea recurentă a fost refuzată.'); return; }
+ if(ds.spause){ const x=S.subs.find(y=>y.id===ds.spause); x.status=x.status==='activ'?'pauza':'activ'; render(); toast(x.status==='activ'?'Comanda recurentă a fost reluată.':'Comanda recurentă e pe pauză.'); return; }
+ if('print' in ds){ infoModal('Export PDF','<p style="margin:0">În aplicația reală raportul se descarcă ca PDF, gata de trimis contabilității sau la ANSA. În demo afișăm doar ecranul.</p>'); return; }
+});
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.dataset.d){ const d=S.draft; d[el.dataset.d]= el.type==='checkbox'?el.checked:(el.type==='number'?+el.value:el.value);
+  if(el.type==='checkbox'||el.dataset.d==='price'||el.dataset.d==='orig'){ const id=el.id; render(); const n=document.getElementById(id); if(n&&n.type!=='checkbox'){n.focus(); try{n.setSelectionRange(n.value.length,n.value.length)}catch(_){}} } }
+ if(el.dataset.sd){ S.sd[el.dataset.sd]= (el.type==='number'||el.dataset.sd==='h')?+el.value:el.value; }
+ if(el.id==='q'){ S.q=el.value; render(); const n=document.getElementById('q'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); }
+ if(el.id==='code'){ let v=el.value.replace(/\D/g,'').slice(0,6); el.value=v.length>3?v.slice(0,3)+' '+v.slice(3):v; }
+});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='photo'&&el.files&&el.files[0]){ try{ S.draft.photo=URL.createObjectURL(el.files[0]); }catch(_){ S.draft.photo='sample'; } runAI(); }
+ if(el.dataset.sd){ S.sd[el.dataset.sd]= (el.type==='number'||el.dataset.sd==='h')?+el.value:el.value; }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); if(e.key==='Enter'&&e.target.id==='code') verify(); });
+render();
+}
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>

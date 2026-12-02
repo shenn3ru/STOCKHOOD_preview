@@ -1,0 +1,10 @@
+{
+  "name": "stockhood-demo",
+  "version": "2.4.0",
+  "private": true,
+  "description": "Stockhood — versiune demonstrativă (fără bază de date), gata de publicat pe Vercel",
+  "scripts": {
+    "dev": "npx --yes serve@14.2.4 public -l 3000",
+    "deploy": "npx --yes vercel@latest --prod"
+  }
+}
